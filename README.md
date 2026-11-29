@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.6 - World Studio (2026-11-29)
+
+Live integration follow-up: a wider Studio canvas, complete Studio form styling and isolated editor state during autosave and draft recovery. Global navigation and existing server state are preserved. Matched candidate metadata only; no game/Workshop assets, private application source or new signed release is included. Playable save generation still requires a supported construction worker.
+
 ## v0.1.0-alpha.56.5 - World Studio (2026-11-29)
 
 Matched candidate metadata for the authenticated Gate World Studio integration: revisioned saved designs, autosave, import/export and the full 3D authoring workspace. Visual content remains in operator-owned private storage, outside this repository and public downloads. A supported construction worker is still required for playable voxel-save generation; this metadata does not publish a new signed installer or claim gameplay acceptance. Existing accounts, pairing and game servers are preserved.
