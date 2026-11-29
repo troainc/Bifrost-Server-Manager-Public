@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.4 - World Studio (2026-11-29)
+
+Matched source candidate for the World Studio Docker build-input repair. Both web build stages now receive their shared domain sources. This changes image build inputs only; existing settings, accounts, pairing and persistent volumes are preserved. Normal main builds may run. No new signed download or completed deployment is claimed by this metadata.
+
 ## v0.1.0-alpha.56.3 - World Studio (2026-11-29)
 
 Source candidate for normal main builds. Adds World Studio design/import, Steam Workshop planet loading, 3D body dragging, live distances, overlap highlighting and clearer Moon textures/overlays, alongside Gate workspace and license/product-management updates. The World Studio construction service and standalone owner workspace remain an isolated local-review integration; they are not a production-authenticated world-generation endpoint. Runtime/gameplay and Linux construction acceptance remain limited. No signed Alpha 56.3 download has been published; immutable signed releases stay unchanged. Application source, game/Workshop assets, local worlds and publisher secrets are excluded from this public repository. See Docs/Alpha-56.3-World-Studio.md.

@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.4 - World Studio (2026-11-29)
+
+Matched source candidate for the World Studio Docker build-input repair. Both web build stages now receive their shared domain sources. This changes image build inputs only; existing settings, accounts, pairing and persistent volumes are preserved. Normal main builds may run. No new signed download or completed deployment is claimed by this metadata.
+
 ## 2026-11-29 — Alpha point-build verifier alignment
 
 The first Alpha 56.3 public installer check found that the canonical image verifier still rejected point-build tags while embedded copies accepted them. Aligned the canonical verifier to the same bounded version pattern; exact embedded-source equality and digest/image checks remain enforced. No signed release assets are replaced.
