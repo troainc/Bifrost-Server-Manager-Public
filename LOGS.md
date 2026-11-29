@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.7 - World Studio (2026-11-29)
+
+Matched candidate metadata for authenticated visual streaming, embedded image loading and Studio toolbar layout repairs. Visual content stays in operator-owned private storage and is not included in this repository or public downloads. Existing accounts, pairing and game servers are preserved. Playable-save construction still requires a supported worker; no new signed installer or gameplay acceptance is claimed.
+
 ## v0.1.0-alpha.56.6 - World Studio (2026-11-29)
 
 Live integration follow-up: a wider Studio canvas, complete Studio form styling and isolated editor state during autosave and draft recovery. Global navigation and existing server state are preserved. Matched candidate metadata only; no game/Workshop assets, private application source or new signed release is included. Playable save generation still requires a supported construction worker.
