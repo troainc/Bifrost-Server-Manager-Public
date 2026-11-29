@@ -4,7 +4,7 @@ umask 077
 version=${1:?version}; key=${2:?public verification key}; output=${3:?new output directory}
 catalog=${4:-}; publisher=${5:-}
 [[ $# -eq 3 || $# -eq 5 ]] || { printf 'Pass both reviewed catalog directory and pinned publisher ID, or neither.\n' >&2; exit 1; }
-[[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(installtest|alpha)\.[0-9]+$ ]] || exit 1
+[[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(installtest|alpha)\.[0-9]+(\.[0-9]+)?$ ]] || exit 1
 [[ ! -e "$output" && -f "$key" && ! -L "$key" ]] || exit 1
 grep -qx "VERSION=$version" install.sh
 grep -qx "VERSION=$version" update.sh

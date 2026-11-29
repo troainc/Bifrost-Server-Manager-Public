@@ -1,3 +1,11 @@
+## v0.1.0-alpha.56.3 - World Studio (2026-11-29)
+
+Source candidate for normal main builds. Adds World Studio design/import, Steam Workshop planet loading, 3D body dragging, live distances, overlap highlighting and clearer Moon textures/overlays, alongside Gate workspace and license/product-management updates. The World Studio construction service and standalone owner workspace remain an isolated local-review integration; they are not a production-authenticated world-generation endpoint. Runtime/gameplay and Linux construction acceptance remain limited. No signed Alpha 56.3 download has been published; immutable signed releases stay unchanged. Application source, game/Workshop assets, local worlds and publisher secrets are excluded from this public repository. See Docs/Alpha-56.3-World-Studio.md.
+
+## v0.1.0-alpha.56.3 - World Studio
+
+Local source candidate with a refreshed Gate controller and a companion plugin for every participating Torch instance. Independent hosting is supported by separate enrollment and authenticated reports/configuration previews. Direct gameplay remains unfinished. Existing signed releases remain immutable.
+
 ## 2026-11-28 — v0.1.0-alpha.56 - Settings & Access Overhaul
 
 Prepared the local Alpha 56 source candidate: flat Settings workspace, granular file permissions, Agent-enforced upload settings and consistent build identity. Private/public source metadata and changelog checks are matched. Main delivery enables normal builds; actual build/deployment outcomes and signed public publication remain separate. Test54 assets/pins, accounts, pairing and existing servers remain unchanged. See Docs/Alpha-56-Settings-Access.md.

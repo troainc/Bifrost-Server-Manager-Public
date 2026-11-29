@@ -18,7 +18,7 @@ import urllib.request
 
 REPOSITORY = 'troainc/Bifrost-Server-Manager-Public'
 SIGNER = '1dba79e7a3d2608b42a5324089d4db548567999210ffbf3dd96ce5cb63a92e6a'
-VERSION = re.compile(r'v(\d+)\.(\d+)\.(\d+)(?:-(?:installtest|alpha)\.(\d+))?')
+VERSION = re.compile(r'v(\d+)\.(\d+)\.(\d+)(?:-(?:installtest|alpha)\.(\d+)(?:\.(\d+))?)?')
 ALLOWED_HOSTS = {'api.github.com', 'github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'}
 UNIT = 'bifrost-panel-update'
 
@@ -52,7 +52,7 @@ def version(value, channel):
     match = VERSION.fullmatch(value)
     if not match or (match[4] is not None) != (channel == 'testing'):
         raise ValueError('Release channel or version is unsupported.')
-    return tuple(int(match[i]) for i in range(1, 4)) + (int(match[4]) if match[4] else 0,)
+    return tuple(int(match[i]) for i in range(1, 4)) + (int(match[4]) if match[4] else 0, int(match[5]) if match[5] else 0)
 
 
 def protected(path, directory=False):
