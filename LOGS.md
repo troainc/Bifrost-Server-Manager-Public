@@ -1,3 +1,24 @@
+## v0.1.0-alpha.56.11 - Asteroid Construction (2026-11-29)
+
+Matched Alpha 56.11 candidate metadata and documentation for World Designer Studio editing, hollow asteroid rings/belts, bounded voxel construction, the wider Gate workspace and existing-license product checkboxes. Local Torch acceptance generated and cold-reloaded 224 asteroids plus a Moon with matching voxel hashes.
+
+This repository contains distribution metadata and operator documentation. Private application source, game/Workshop assets and generated worlds are excluded. This source update does not publish a new signed installer or enable production world construction; signed Test54 release assets remain unchanged. See [World Designer Studio notes](Docs/Alpha-56-World-Designer.md) for capabilities and limits.
+
+
+## v0.1.0-alpha.56.10 - World Editing Tools (2026-11-29)
+
+Asteroid rings/belts now use seeded, instanced stone-textured rocks with hollow centers. All body kinds support direct 3D dragging. Selected planets, moons, rings and belts have drag resize handles, live size preview, bounded size policies, fixed centers, Escape cancellation and Undo; ring radius and width scale together. Existing numeric fields remain available. Local native-GUI and build verification only; original saves, accounts, pairing and game servers are preserved. Asteroid materialization remains unavailable, and this candidate is not pushed or deployed.
+
+Local review candidate: asteroid rings and belts no longer inherit planet terrain, water, atmosphere or Planet view. Legacy saved rings with planet definition names render as hollow annuli with ring-shaped selection guides; new rings use the Asteroids definition and no planet diameter. The editor shows asteroid controls and the full ring span. Existing planetary bodies and original saves remain unchanged. Asteroid materialization remains unsupported; this fixes the design preview only. No push or deployment.
+
+## v0.1.0-alpha.56.9 - License Product Access (2026-11-29)
+
+Local review candidate: assign Bifrost products with checkboxes on the owner’s existing license. Product access and donation levels autosave through the existing authenticated, audited endpoint; unassigned products default off and failed saves restore the prior choice. No additional license key is created. Previous Gate workspace refinements remain included. No push, deployment or live license change.
+
+## v0.1.0-alpha.56.8 - Gate Workspace (2026-11-29)
+
+Local review candidate: Gate now fills the available workspace, with a compact page heading, consolidated editor tools, independent object/property panes and readable 3D distance columns. The global navigation is unchanged. Existing accounts, pairing and game servers are preserved. No push or deployment of this candidate is authorized; local verification and owner review come first.
+
 ## v0.1.0-alpha.56.7 - World Studio (2026-11-29)
 
 Matched candidate metadata for authenticated visual streaming, embedded image loading and Studio toolbar layout repairs. Visual content stays in operator-owned private storage and is not included in this repository or public downloads. Existing accounts, pairing and game servers are preserved. Playable-save construction still requires a supported worker; no new signed installer or gameplay acceptance is claimed.
