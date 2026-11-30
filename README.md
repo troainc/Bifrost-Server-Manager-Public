@@ -145,3 +145,8 @@ Use the [manual acceptance checklist](Docs/Manual-Acceptance-Checklist.md) to re
 ### Additional native Linux game candidates
 
 Stationeers, Valheim and Palworld have tested rootless Podman preparation templates. See [candidate status and requirements](Docs/Native-Linux-Game-Candidates.md). These do not change the current signed release or activate automatic installation.
+
+
+## Changelog and public history
+
+See the [changelog](CHANGELOG.md) for version/status notes and the [public commit index](CHANGELOG-COMMITS.md) for the exact history reviewed on November 30, 2026. Documentation updates do not by themselves publish or install a release.

@@ -17,6 +17,17 @@ Availability: source and matching candidate metadata are on main. This does not 
 
 This public repository contains distribution metadata and operator documentation. Private application source, compiled workers, game/Workshop assets, generated worlds and credentials are excluded. See [World Designer Studio notes](Docs/Alpha-56-World-Designer.md).
 
+## 2026-11-30 - Public changelog reconciliation
+
+- Reconcile the Alpha 56.11 World Designer Studio and asteroid-construction record with the preceding Alpha 56.10 editing and earlier World Studio candidates. Retain their version-specific capability and acceptance notes and keep Alpha 56.11 as the first versioned entry.
+
+- Index public installer/distribution commits separately from release evidence. Source/candidate metadata does not publish a signed installer, enable production world construction or replace immutable Test54 assets and pins.
+
+- No application source, generated world, game/Workshop content, installer script, recipe, signature, release metadata or runtime is changed by this documentation update.
+
+Public history cutoff: [`ee4d3b33a289`](https://github.com/troainc/Bifrost-Server-Manager-Public/commit/ee4d3b33a2893fc4493680937cb53d2dd601542c). See the [complete public commit index](CHANGELOG-COMMITS.md) for dates, subjects and links.
+
+Documentation-only reconciliation. Existing version numbers, release assets and installation state are unchanged.
 
 ## v0.1.0-alpha.56.10 - World Editing Tools (2026-11-29)
 

@@ -963,3 +963,8 @@ The owner authorized a matched master/customer release and website Ubuntu/Debian
 ## 2026-11-22 — Reviewed Debian reset runtime paths
 
 Accept the two exact installer-owned Node service paths (24.19.0 and 24.22.3) without weakening template or runtime identity checks. Twenty-nine Linux reset tests pass in an isolated Debian container, including custom executable/version/hardening refusal and existing shared-volume, enrollment and shutdown checks. Owner requested a separate wipe first and a new SE2 public installer later. No actual server wipe, release replacement or private master mutation occurred.
+
+
+## 2026-11-30 - Public changelog reconciliation
+
+Reconciled changelog and README with the existing public history through `ee4d3b33a289`; added the linked public commit index. Reconcile the Alpha 56.11 World Designer Studio and asteroid-construction record with the preceding Alpha 56.10 editing and earlier World Studio candidates. Retain their version-specific capability and acceptance notes and keep Alpha 56.11 as the first versioned entry. Documentation only: no runtime/source publication, release artifact replacement, deployment, configuration or data change. Validation for this update checks Markdown references, exact commit coverage and documentation-only scope; historical runtime test results are not rerun or enlarged.
