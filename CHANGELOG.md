@@ -1,8 +1,21 @@
 ## v0.1.0-alpha.56.11 - Asteroid Construction (2026-11-29)
 
-Matched Alpha 56.11 candidate metadata and documentation for World Designer Studio editing, hollow asteroid rings/belts, bounded voxel construction, the wider Gate workspace and existing-license product checkboxes. Local Torch acceptance generated and cold-reloaded 224 asteroids plus a Moon with matching voxel hashes.
+Changelog clarified 2026-11-30. Matching distribution metadata was delivered through [PR #47](https://github.com/troainc/Bifrost-Server-Manager-Public/pull/47).
 
-This repository contains distribution metadata and operator documentation. Private application source, game/Workshop assets and generated worlds are excluded. This source update does not publish a new signed installer or enable production world construction; signed Test54 release assets remain unchanged. See [World Designer Studio notes](Docs/Alpha-56-World-Designer.md) for capabilities and limits.
+Changes:
+
+- Integrated World Designer Studio with a wider Gate workspace and a corrected full-width expanded view.
+- Direct 3D movement and resizing for planets, moons, asteroid rings and belts, with numeric controls, fixed centers and Undo.
+- Hollow, stone-textured asteroid previews using the same seeded placement plan as construction.
+- Real asteroid voxel generation in the isolated Torch worker, including count/diameter controls, overlap rejection, bounded placement, saving and cold-reload verification.
+- Optional asteroid size settings retained by the Controller design schema; private world downloads exclude duplicate engine backups.
+- Product access checkboxes on the existing owner license, with audited autosave, masked keys and independent donation levels.
+
+Verified locally through the GUI: 128 ring asteroids, 96 tilted-belt asteroids and a 19 km Moon generated, saved and cold-reloaded. All 224 asteroid voxel SHA-256 hashes and six scalar settings matched. The private world ZIP contained 230 canonical world files. Eleven focused checks, three schema/build-label checks and worker/backend/master/customer web builds passed. The customer web output excluded master-only licensing code.
+
+Availability: source and matching candidate metadata are on main. This does not publish a new signed installer or connect a production construction worker. Linux construction, player joins, runtime streaming and maximum-count workload acceptance remain open. Private game assets and generated saves remain outside Git; existing signed Test54 assets remain immutable. Existing accounts, MFA, pairing, original worlds and game servers are preserved.
+
+This public repository contains distribution metadata and operator documentation. Private application source, compiled workers, game/Workshop assets, generated worlds and credentials are excluded. See [World Designer Studio notes](Docs/Alpha-56-World-Designer.md).
 
 
 ## v0.1.0-alpha.56.10 - World Editing Tools (2026-11-29)
