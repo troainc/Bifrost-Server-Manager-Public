@@ -63,6 +63,7 @@ services:
       BIFROST_BLUEPRINT_TRUSTED_KEYS_FILE: /run/bifrost/provisioning-trust.json
       BIFROST_VERSION: ${BIFROST_VERSION}
       BIFROST_LOCAL_HOST_BOOTSTRAP_FILE: /run/secrets/local_host_bootstrap
+      BIFROST_LINKED_PANEL_UPDATER_FILE: /run/bifrost/panel-updater/bridge.json
       BIFROST_NODE_ROLE: ${BIFROST_NODE_ROLE:-controller}
       BIFROST_NODE_HOSTNAME: ${BIFROST_NODE_HOSTNAME:-}
       BIFROST_DISCOVERY_CIDRS: ${BIFROST_DISCOVERY_CIDRS:-}
@@ -93,6 +94,7 @@ services:
     volumes:
       - branding_data:/var/lib/bifrost/branding
       - controller_key_data:/var/lib/bifrost/keys
+      - ./panel-updater:/run/bifrost/panel-updater:ro
       - ./config/license-signing-public.pem:/run/bifrost/license-signing-public.pem:ro
       - ./config/provisioning-catalog.json:/run/bifrost/provisioning-catalog.json:ro
       - ./config/provisioning-trust.json:/run/bifrost/provisioning-trust.json:ro

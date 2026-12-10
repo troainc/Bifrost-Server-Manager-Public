@@ -110,19 +110,27 @@ def environment(root):
     return values
 
 
-def record(root, event, **fields):
+def record(root, event, *, state_file="automatic-update-status.json", **fields):
     # Keep one bounded status record; systemd journal retains start/result history.
     entry = {'event': event, 'at': dt.datetime.now(dt.timezone.utc).isoformat(), 'actorUid': os.getuid(), **fields}
-    write_private(root / 'automatic-update-status.json', (json.dumps(entry) + '\n').encode())
+    write_private(root / state_file, (json.dumps(entry) + '\n').encode())
     print(json.dumps(entry), flush=True)
 
 
-def check(root, apply=False):
+def check(root, apply=False, *, linked=False, exact_target=None, before_apply=None):
+    policy_file = 'linked-update-policy.json' if linked else 'automatic-update-policy.json'
+    state_file = 'linked-update-check.json' if linked else 'automatic-update-status.json'
+
+    def status(event, **fields):
+        record(root, event, state_file=state_file, **fields)
+
+    if linked and apply and (exact_target is None or before_apply is None):
+        raise ValueError('Linked updates require an exact signed release and local pre-apply verification.')
     journal = root / 'update-journal.json'
     if journal.exists():
         if json.loads(protected(journal).read_text()).get('phase') not in ('complete', 'recovered'):
             raise ValueError('An interrupted update requires explicit local recovery before scheduling can continue.')
-    policy_path = protected(root / 'automatic-update-policy.json')
+    policy_path = protected(root / policy_file)
     policy = json.loads(policy_path.read_text())
     if set(policy) != {'enabled', 'channel'} or policy['enabled'] is not True or policy['channel'] not in ('stable', 'testing'):
         raise ValueError('Automatic updates are not enabled by the local operator.')
@@ -146,7 +154,7 @@ def check(root, apply=False):
         except (ValueError, KeyError, TypeError): continue
         if order > installed_order: candidates.append((order, release['tag_name']))
     if not candidates:
-        record(root, 'current', installed=installed, channel=channel)
+        status('current', installed=installed, channel=channel)
         return
     # A stable major upgrade (or a 0.x minor upgrade) can break compatibility.
     # Consent to routine updates must not silently authorize that transition.
@@ -155,7 +163,9 @@ def check(root, apply=False):
     if not compatible:
         raise ValueError('A newer release family requires explicit manual upgrade review.')
     candidates = compatible
-    target = max(candidates)[1]
+    target = max(candidates)[1] if exact_target is None else exact_target
+    if target not in {candidate for _, candidate in compatible}:
+        raise ValueError('Requested version is no longer available on the public release channel.')
     base = f'https://github.com/{REPOSITORY}/releases/download/{target}'
     with tempfile.TemporaryDirectory(prefix='.bifrost-panel-update-', dir=root) as temporary:
         stage = Path(temporary)
@@ -192,16 +202,20 @@ def check(root, apply=False):
                 raise ValueError('Review and escrow retained update checkpoints before another automatic update.')
         if shutil.disk_usage(root).free < 8 * 1024**3 + 3 * bundles[0]['size']:
             raise ValueError('Insufficient free storage for staged update and recovery.')
-        record(root, 'ready', installed=installed, target=target, channel=channel, signer=SIGNER)
+        status('ready', installed=installed, target=target, channel=channel, signer=SIGNER)
         if not apply: return
         # Recheck local consent and installed identity immediately before mutation.
         if json.loads(policy_path.read_text()) != policy or environment(root).get('BIFROST_VERSION') != installed:
             raise ValueError('Update policy or installed version changed; update refused.')
-        record(root, 'started', installed=installed, target=target, channel=channel, signer=SIGNER)
+        if before_apply is not None:
+            before_apply(installed, target, channel)
+        if json.loads(policy_path.read_text()) != policy or environment(root).get('BIFROST_VERSION') != installed:
+            raise ValueError('Update policy or installed version changed; update refused.')
+        status('started', installed=installed, target=target, channel=channel, signer=SIGNER)
         clean_env = {key: value for key, value in os.environ.items() if key not in ('BIFROST_RELEASE_DIRECTORY', 'BIFROST_UPDATE_LOCK_FD', 'BASH_ENV', 'ENV')}
         subprocess.run(['/bin/bash', str(stage / 'update.sh'), '--unattended', installed], cwd=root, env=clean_env, check=True, timeout=3600)
         if environment(root).get('BIFROST_VERSION') != target: raise ValueError('Installed version does not match the completed update.')
-        record(root, 'completed', installed=installed, target=target, channel=channel, signer=SIGNER)
+        status('completed', installed=installed, target=target, channel=channel, signer=SIGNER)
 
 
 def configure(root, enabled, channel):

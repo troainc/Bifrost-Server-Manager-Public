@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.13 - Instance Panel Updates (2026-12-10)
+
+Local candidate for opt-in panel updates from a paired Controller. The Instance verifies the exact signed update request and uses the installer recovery workflow to apply the release. The current public signed installer remains Test 54.
+
 ## v0.1.0-alpha.56.12 - Blueprint Gallery (2026-12-10)
 
 Build metadata for the private Blueprint Gallery source candidate. The gallery adds full game covers, variant selection in a dialog, separate game and variant favourites, and a games-per-page selector. The signed Test 54 installer remains the available customer download.

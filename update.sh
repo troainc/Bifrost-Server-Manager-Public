@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.12
+VERSION=v0.1.0-alpha.56.13
 # BIFROST_UNATTENDED_UPDATE=1
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
@@ -383,6 +383,8 @@ python3 "$recovery_helper" applying --root "$root" >/dev/null
 # Database volumes, passwords, signing keys and TLS certificate are preserved.
 if [[ ! -e secrets/local-host-bootstrap.json ]]; then printf '{"enabled":false}\n' > secrets/local-host-bootstrap.json; chmod 0644 secrets/local-host-bootstrap.json; fi
 [[ ! -L secrets/local-host-bootstrap.json ]] || fail 'Unsafe local Host bootstrap secret.'
+[[ ! -L "$root/panel-updater" ]] || fail 'Unsafe linked panel updater directory.'
+install -d -m 0755 "$root/panel-updater"
 cp "$scratch/package/compose.yaml" compose.yaml
 for file in "$scratch/package/config"/*; do
   name=$(basename "$file")
@@ -396,6 +398,10 @@ if [[ -f "$scratch/package/scripts/automatic-panel-updates.py" ]]; then
   install -d -m 0700 "$root/scripts"
   [[ ! -L "$root/scripts" && ! -L "$root/scripts/automatic-panel-updates.py" ]] || fail 'Unsafe updater support path.'
   install -m 0600 "$scratch/package/scripts/automatic-panel-updates.py" "$root/scripts/automatic-panel-updates.py"
+fi
+if [[ -f "$scratch/package/scripts/linked-panel-updates.py" ]]; then
+  [[ ! -L "$root/scripts" && ! -L "$root/scripts/linked-panel-updates.py" ]] || fail 'Unsafe linked updater support path.'
+  install -m 0600 "$scratch/package/scripts/linked-panel-updates.py" "$root/scripts/linked-panel-updates.py"
 fi
 cp "$scratch/package/IMAGE-LOCK.json" IMAGE-LOCK.json
 python3 - .env "$VERSION" <<'PY'
