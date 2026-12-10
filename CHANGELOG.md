@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.14 - Integrations Workspace (2026-12-10)
+
+Matched installer candidate for the shared Integrations redesign. Both Bifrost editions use the new Workshop lookup, TROA project library, provider directory, and extension consent views. This commit supplies build metadata for customer packaging.
+
 ## v0.1.0-alpha.56.13 - Instance Panel Updates (2026-12-10)
 
 Local candidate for opt-in panel updates from a paired Controller. The Instance verifies the exact signed update request and uses the installer recovery workflow to apply the release. The current public signed installer remains Test 54.
