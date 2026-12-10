@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.12 - Blueprint Gallery (2026-12-10)
+
+Build metadata for the private Blueprint Gallery source candidate. The gallery adds full game covers, variant selection in a dialog, separate game and variant favourites, and a games-per-page selector. The signed Test 54 installer remains the available customer download.
+
 ## v0.1.0-alpha.56.11 - Asteroid Construction (2026-11-29)
 
 Changelog clarified 2026-11-30. Matching distribution metadata was delivered through [PR #47](https://github.com/troainc/Bifrost-Server-Manager-Public/pull/47).
