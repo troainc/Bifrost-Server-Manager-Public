@@ -38,3 +38,19 @@ Local status/journal diagnostics contain bounded codes rather than exception tex
 `version-family-review-required` means the available newer release changes the stable major version, or the minor version of an initial 0.x release. Review the new release and upgrade explicitly; scheduled consent covers compatible-family updates only.
 
 Release discovery follows up to five 100-release pages, bounding each response. If that history is still truncated, `release-discovery-limit` refuses the check instead of claiming the installation is current. Review release history explicitly; no asset is executed on an incomplete discovery.
+
+## Controller-requested updates for a paired Instance
+
+Use a release that includes the linked updater on both the parent Controller and the Instance. Existing installations first need the normal signed installer update. Have a newer signed release on the same channel for the acceptance test.
+
+On the Instance, the local Bifrost service account enables linked updates and supplies the paired Controller's Ed25519 fingerprint. In the Controller panel, find it under Deployment in the public pairing identity.
+
+```bash
+python3 "$HOME/.local/share/bifrost/scripts/linked-panel-updates.py" enable --channel testing --controller-key-id ed25519-sha256:<fingerprint>
+```
+
+After the Instance checks in, open **Hosts → [Instance name] → Instance panel updates** on the parent Controller. Review both versions, choose **Request panel update**, then confirm with a fresh authenticator code. The Instance must find and verify the selected release on its configured channel. Watch the dialog for the result and check the new panel build on the Instance once it is healthy. The Host Agent and games use their existing lifecycle.
+
+Run the same helper with `status` to check the Instance's local consent and last request receipt, or with `disable` to stop receiving requests. A panel restart can interrupt status delivery. The next check reports the saved result. If the local updater reports a failed or interrupted change, examine its journal and retained checkpoint before submitting a new request.
+
+Linked updates use the existing signed release and recovery checks. The Instance approves the Controller key locally and independently checks the signed request, exact target and expiration. Its helper communicates outbound through the existing pairing and never accepts a URL or executable command from the Controller.
