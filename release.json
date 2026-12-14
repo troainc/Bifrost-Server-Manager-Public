@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.14",
-  "buildName": "Integrations Workspace",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.14 - Integrations Workspace",
+  "version": "v0.1.0-alpha.56.15",
+  "buildName": "Operator Workflows",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.15 - Operator Workflows",
   "status": "candidate"
 }

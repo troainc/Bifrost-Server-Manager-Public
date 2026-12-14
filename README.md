@@ -1,3 +1,9 @@
+## v0.1.0-alpha.56.15 - Operator Workflows (2026-12-14)
+
+This testing release adds searchable game and Host selection, scoped schedules, clearer backup and file operations, and guided Instance pairing and license setup. It also updates content provider actions. Minecraft package lookup does not install server packs.
+
+Use the [TROA testing instructions](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager#testing-installation) for fresh Debian and Ubuntu installations. For an existing paired Instance, use the panel update option when it offers this signed release. Host Agent updates remain separate.
+
 ## v0.1.0-alpha.56.14 - Integrations Workspace (2026-12-10)
 
 Matched installer candidate for the shared Integrations redesign. Both Bifrost editions use the new Workshop lookup, TROA project library, provider directory, and extension consent views. This commit supplies build metadata for customer packaging.
@@ -130,7 +136,7 @@ Bifrost manages customer Controllers, explicitly approved Hosts and game instanc
 
 ## Current status
 
-The current testing prerelease is [Test 54](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.54). Use the [TROA tester page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager#testing-installation) for the checksum-pinned Debian and Ubuntu commands to install a fresh instance or update an existing panel in place.
+For testing releases, use the [TROA tester page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager#testing-installation) for the checksum-pinned Debian and Ubuntu commands to install a fresh instance or update an existing panel in place.
 
 Test 51 retains 22 signed download targets and adds the separately signed SE2 local-package blueprint. See the [release notes](Docs/Test-51-SE2-2026-11-22.md) for supported games, Host policy approval and the remaining acceptance checks. Gate remains opt-in and experimental.
 
