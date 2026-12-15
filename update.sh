@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.15
+VERSION=v0.1.0-alpha.56.16
 # BIFROST_UNATTENDED_UPDATE=1
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
@@ -394,6 +394,11 @@ for file in "$scratch/package/config"/*; do
   cp "$file" "config/$name"
 done
 # Install only fixed-name updater support from the authenticated bundle.
+if [[ -f "$scratch/package/scripts/update-recovery.py" ]]; then
+  [[ ! -L "$root/scripts" && ! -L "$root/scripts/update-recovery.py" ]] || fail 'Unsafe recovery helper path.'
+  install -d -m 0700 "$root/scripts"
+  install -m 0600 "$scratch/package/scripts/update-recovery.py" "$root/scripts/update-recovery.py"
+fi
 if [[ -f "$scratch/package/scripts/automatic-panel-updates.py" ]]; then
   install -d -m 0700 "$root/scripts"
   [[ ! -L "$root/scripts" && ! -L "$root/scripts/automatic-panel-updates.py" ]] || fail 'Unsafe updater support path.'

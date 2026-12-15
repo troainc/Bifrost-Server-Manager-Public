@@ -1,3 +1,9 @@
+## v0.1.0-alpha.56.16 - Checkpoint Management (2026-12-14)
+
+Paired Instances report release checks and blockers. From Hosts, administrators can check for updates, view recovery points, archive an older checkpoint or change the active limit from 2 to 10. The default is 3. The Instance verifies encrypted checkpoints and moves older ones to its local archive as needed before an update. Archives still use disk space.
+
+Use the [Debian and Ubuntu testing instructions](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager#testing-installation). If an older updater has reached its previous checkpoint limit and offers no update, use the signed in-place update once. Keep the existing pairing, recovery data and keys. Host Agent and game updates remain separate. See [linked update controls](Docs/Automatic-Panel-Updates.md).
+
 ## v0.1.0-alpha.56.15 - Operator Workflows (2026-12-14)
 
 This testing release adds searchable game and Host selection, scoped schedules, clearer backup and file operations, and guided Instance pairing and license setup. It also updates content provider actions. Minecraft package lookup does not install server packs.

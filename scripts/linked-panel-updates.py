@@ -56,8 +56,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise ValueError("The loopback updater service redirected the request.")
 
 
-def exchange(port, token, installed, channel, target=None, outcome=None):
+def exchange(port, token, installed, channel, target=None, outcome=None, diagnostics=None):
     report = {"installed": installed, "channel": channel, "target": target}
+    if diagnostics is not None:
+        report["diagnostics"] = diagnostics
     if outcome is not None:
         report["outcome"] = {"requestId": outcome["requestId"], "state": outcome["state"]}
     request = urllib.request.Request(
@@ -112,7 +114,11 @@ def checked_request(value, pin, installed, channel, target, last_issued, now=Non
         return None
     if updater.version(target, channel) <= updater.version(installed, channel):
         return None
-    body = json.dumps([payload[key] for key in SIGNED_FIELDS], separators=(",", ":")).encode()
+    return verify_payload(payload, signature, pin, SIGNED_FIELDS)
+
+
+def verify_payload(payload, signature, pin, fields):
+    body = json.dumps([payload[key] for key in fields], separators=(",", ":")).encode()
     with tempfile.TemporaryDirectory(prefix="bifrost-verify-intent-") as scratch:
         key_file, data_file, sig_file = (Path(scratch) / name for name in ("parent.pem", "intent", "signature"))
         key_file.write_text(pin["publicKey"], encoding="ascii")
@@ -182,15 +188,86 @@ def configure(root, enabled, channel=None, key_id=None):
         raise
 
 
-def available_target(root, installed):
-    status_path = root / "linked-update-check.json"
-    status = read_json(status_path) if status_path.exists() else {}
-    fresh = status_path.exists() and time.time() - status_path.stat().st_mtime < 15 * 60
-    if not fresh or status.get("installed") != installed:
-        status_path.unlink(missing_ok=True)
-        updater.check(root, linked=True)
-        status = read_json(status_path)
-    return status.get("target") if status.get("event") == "ready" else None
+MAINTENANCE_FIELDS = SIGNED_FIELDS[:8] + ("action", "argument", "expectedRetention", "issuedAt", "expiresAt")
+CHECK_ERRORS = (ValueError, OSError, subprocess.SubprocessError, TypeError, KeyError, AttributeError)
+
+
+def checked_maintenance(value, pin, installed, channel, last_issued, now=None):
+    if not isinstance(value, dict) or set(value) != {"payload", "signature"}:
+        return None
+    p, signature = value["payload"], value["signature"]
+    now = time.time_ns() // 1_000_000 if now is None else now
+    if (not isinstance(p, dict) or set(p) != set(MAINTENANCE_FIELDS)
+            or not isinstance(signature, str) or not re.fullmatch(r"[A-Za-z0-9_-]{86}", signature)
+            or p["purpose"] != "bifrost-panel-maintenance-v1"
+            or not isinstance(p["requestId"], str) or not UUID.fullmatch(p["requestId"])
+            or any(p[k] != pin[k] for k in ("controllerId", "nodeId", "hostId", "keyId"))
+            or p["installed"] != installed or p["channel"] != channel
+            or type(p["issuedAt"]) is not int or type(p["expiresAt"]) is not int
+            or not last_issued < p["issuedAt"] <= now + 30_000 or p["expiresAt"] <= now
+            or p["expiresAt"] != p["issuedAt"] + 900_000
+            or type(p["expectedRetention"]) is not int or not isinstance(p["argument"], str)):
+        return None
+    action, argument = p["action"], p["argument"]
+    if action == "check":
+        if argument != "" or p["expectedRetention"] != 0:
+            return None
+    elif not (2 <= p["expectedRetention"] <= 10 and (
+            (action == "archive" and updater.recovery.CHECKPOINT_ID.fullmatch(argument))
+            or (action == "retention" and re.fullmatch(r"[2-9]|10", argument)))):
+        return None
+    return verify_payload(p, signature, pin, MAINTENANCE_FIELDS)
+
+
+def readiness(root, installed, channel, force=False):
+    """Keep contact time distinct from release checks, including failed checks."""
+    path = root / "linked-readiness.json"
+    cached = read_json(path) if path.exists() else {}
+    now = time.time_ns() // 1_000_000
+    same = cached.get("installed") == installed and cached.get("channel") == channel
+    delay = 300_000 if cached.get("reason") else 900_000
+    if force or not same or not 0 <= now - cached.get("checkedAt", 0) < delay:
+        target = reason = None
+        success = cached.get("successfulAt") if same else None
+        try:
+            updater.check(root, linked=True)
+            status = read_json(root / "linked-update-check.json")
+            if status["installed"] != installed or status["channel"] != channel or status["event"] not in ("ready", "current"):
+                raise ValueError("Local update state changed.")
+            target = status.get("target")
+            success = now
+        except CHECK_ERRORS as error:
+            reason = updater.failure_code(error)
+        cached = dict(installed=installed, channel=channel, checkedAt=now, successfulAt=success, target=target, reason=reason)
+        write_json(path, cached)
+    info = {key: cached[key] for key in ("checkedAt", "successfulAt", "reason")}
+    try:
+        info["checkpoints"] = updater.recovery.inventory(root)
+    except CHECK_ERRORS as error:
+        info["checkpoints"] = None
+        info["reason"] = "recovery-required" if updater.failure_code(error) == "recovery-required" else "checkpoint-review-required"
+    return (None if info["reason"] else cached["target"]), info
+
+
+def maintain(root, operation, policy, pin):
+    engine = updater.recovery
+    with engine.installation_lock(root, inherit=False):
+        if (read_json(root / "linked-update-policy.json") != policy
+                or read_json(root / "linked-update-identity.json") != pin
+                or current_install(root)[0] != operation["installed"]
+                or operation["expiresAt"] <= time.time_ns() // 1_000_000
+                or engine.inventory(root)["retain"] != operation["expectedRetention"]):
+            raise ValueError("Review retained checkpoints.")
+        if operation["action"] == "archive":
+            engine.archive_checkpoints(root, selected=operation["argument"])
+        elif operation["action"] == "retention":
+            engine.atomic_json(root / "checkpoint-retention.json", int(operation["argument"]))
+
+
+def report_result(info, receipt):
+    if receipt:
+        info["result"] = {key: receipt[key] for key in ("requestId", "state", "reason")}
+    return info
 
 
 def journal_completed(root):
@@ -212,15 +289,33 @@ def poll(root):
     if receipt and receipt["state"] == "applying":
         receipt["state"] = "applied" if installed == receipt["target"] and journal_completed(root) else "failed"
         write_json(receipt_path, receipt)
-    # A recovery-required installation may still report its status, but offers
-    # no release until the local journal has been reconciled.
-    try:
-        target = available_target(root, installed)
-    except (ValueError, OSError, subprocess.SubprocessError):
-        target = None
-    received = exchange(port, token, installed, channel, target, receipt)
+    maintenance_path = root / "linked-maintenance-receipt.json"
+    previous = read_json(maintenance_path) if maintenance_path.exists() else None
+    target, info = readiness(root, installed, channel)
+    report_result(info, previous)
+    received = exchange(port, token, installed, channel, target, receipt, info)
     if received.get("identity") != pin:
         raise ValueError("Instance pairing has changed; approve a new link locally.")
+    operation = checked_maintenance(received.get("maintenance"), pin, installed, channel,
+                                    previous["issuedAt"] if previous else -1)
+    if operation and not received.get("request"):
+        # Reserve before mutation. An interrupted action cannot be replayed.
+        result = dict(requestId=operation["requestId"], issuedAt=operation["issuedAt"],
+                      state="failed", reason="maintenance-interrupted")
+        write_json(maintenance_path, result)
+        reason = None
+        if operation["action"] != "check":
+            try:
+                maintain(root, operation, policy, pin)
+            except CHECK_ERRORS as error:
+                reason = updater.failure_code(error)
+        target, info = readiness(root, installed, channel, force=True)
+        if operation["action"] == "check":
+            reason = info["reason"]
+        result.update(state="failed" if reason else "done", reason=reason)
+        write_json(maintenance_path, result)
+        exchange(port, token, installed, channel, target, receipt, report_result(info, result))
+        return
     payload = checked_request(
         received.get("request"), pin, installed, channel, target, receipt["issuedAt"] if receipt else -1,
     )
@@ -230,7 +325,7 @@ def poll(root):
     def before_apply(still_installed, exact_target, local_channel):
         if read_json(policy_file) != policy or read_json(root / "linked-update-identity.json") != pin:
             raise ValueError("Local linked-update authority changed during preflight.")
-        latest = exchange(port, token, still_installed, local_channel, exact_target, receipt)
+        latest = exchange(port, token, still_installed, local_channel, exact_target, receipt, info)
         if latest.get("identity") != pin or latest.get("request") != received["request"]:
             raise ValueError("Request was withdrawn or expired during preflight.")
         if checked_request(latest["request"], pin, still_installed, local_channel, exact_target,
@@ -239,7 +334,7 @@ def poll(root):
         applying = {key: payload[key] for key in ("requestId", "issuedAt", "target")}
         applying["state"] = "applying"
         write_json(receipt_path, applying)
-        exchange(port, token, still_installed, local_channel, exact_target, applying)
+        exchange(port, token, still_installed, local_channel, exact_target, applying, info)
 
     updater.check(root, apply=True, linked=True, exact_target=target, before_apply=before_apply)
     new_install, _ = current_install(root)
@@ -248,7 +343,8 @@ def poll(root):
         raise ValueError("The Instance could not confirm the completed update and its saved checkpoint.")
     applied["state"] = "applied"
     write_json(receipt_path, applied)
-    exchange(port, token, new_install, channel, outcome=applied)
+    next_target, updated = readiness(root, new_install, channel, force=True)
+    exchange(port, token, new_install, channel, next_target, applied, report_result(updated, previous))
 
 
 def main():
@@ -268,7 +364,7 @@ def main():
     elif args.command == "disable":
         configure(root, False)
     elif args.command == "status":
-        for path in (root / "linked-update-policy.json", root / "linked-update-receipt.json"):
+        for path in (root / "linked-update-policy.json", root / "linked-update-receipt.json", root / "linked-readiness.json", root / "linked-maintenance-receipt.json"):
             if path.exists():
                 print(json.dumps(read_json(path)))
     else:

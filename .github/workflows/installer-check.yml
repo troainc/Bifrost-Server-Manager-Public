@@ -75,7 +75,7 @@ jobs:
           sudo loginctl enable-linger bifrost
           sudo systemctl start "user@$fixture_uid.service"
           sudo install -d -m 0755 -o bifrost -g bifrost /home/bifrost/fixture-source/scripts /home/bifrost/fixture-source/tests /home/bifrost/evidence
-          sudo install -m 0644 -o bifrost -g bifrost scripts/automatic-panel-updates.py scripts/release-manifest.py /home/bifrost/fixture-source/scripts/
+          sudo install -m 0644 -o bifrost -g bifrost scripts/automatic-panel-updates.py scripts/update-recovery.py scripts/release-manifest.py /home/bifrost/fixture-source/scripts/
           sudo install -m 0644 -o bifrost -g bifrost tests/automatic-systemd-integration.py /home/bifrost/fixture-source/tests/
       - name: Verify actual timer, confinement, concurrent lock and interrupted-journal behavior
         run: |

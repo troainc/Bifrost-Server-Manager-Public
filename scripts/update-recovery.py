@@ -25,10 +25,10 @@ MAGIC = b'BIFREC01'
 MANAGED = ('control-plane', 'web', 'https')
 
 @contextlib.contextmanager
-def installation_lock(root):
+def installation_lock(root, *, inherit=True):
     directory(root)
     path = root/'update.lock'
-    inherited = os.environ.get('BIFROST_UPDATE_LOCK_FD')
+    inherited = os.environ.get('BIFROST_UPDATE_LOCK_FD') if inherit else None
     fd = int(inherited) if inherited and inherited.isdecimal() else os.open(path, os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW, 0o600)
     try:
         regular(path, True)
@@ -184,6 +184,121 @@ def journal(root):
         raise ValueError('Invalid update journal; preserve it for review.')
     return value
 
+CHECKPOINT_ID = re.compile(r'[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}')
+ARCHIVE = 'archived-update-backups'
+DEFAULT_RETENTION = 3
+
+
+def retention(root):
+    path = root / 'checkpoint-retention.json'
+    if not path.exists() and not path.is_symlink():
+        return DEFAULT_RETENTION
+    value = json.loads(regular(path, True).read_text())
+    if type(value) is not int or not 2 <= value <= 10:
+        raise ValueError('Review retained checkpoints.')
+    return value
+
+
+def inventory(root):
+    """Only non-secret, bounded metadata may cross the paired connection."""
+    directory(root)
+    state = journal(root)
+    if state and state['phase'] not in ('complete', 'recovered'):
+        raise ValueError('An interrupted update requires explicit local recovery before scheduling can continue.')
+    folder = root / 'update-backups'
+    items = []
+    if folder.exists() or folder.is_symlink():
+        for path in sorted(directory(folder).iterdir(), reverse=True):
+            if not CHECKPOINT_ID.fullmatch(path.name) or len(items) >= 20:
+                raise ValueError('Review retained checkpoints.')
+            info = json.loads(regular(directory(path) / 'checkpoint.json', True).read_text())
+            if (info.get('id') != path.name or info.get('schemaVersion') != 1 or
+                    info.get('phase') != 'backup-ready' or
+                    not re.fullmatch(r'[a-f0-9]{64}', info.get('archiveSha256', ''))):
+                raise ValueError('Review retained checkpoints.')
+            archive = regular(path / 'checkpoint.enc', True)
+            items.append({'id': path.name, 'bytes': archive.stat().st_size,
+                          'protected': not items or not state or path.name == state['id']})
+    if (items and not state) or (state and state['id'] not in {item['id'] for item in items}):
+        raise ValueError('Review retained checkpoints.')
+    archived = root / ARCHIVE
+    count = 0
+    if archived.exists() or archived.is_symlink():
+        for entry in directory(archived).iterdir():
+            if not CHECKPOINT_ID.fullmatch(entry.name):
+                raise ValueError('Review retained checkpoints.')
+            directory(entry)
+            count += 1
+    return {'active': items, 'archived': count, 'retain': retention(root)}
+
+
+def authenticate_checkpoint(root, path):
+    """Verify the encrypted envelope in a streaming pass without writing plaintext."""
+    directory(path)
+    info = json.loads(regular(path / 'checkpoint.json', True).read_text())
+    if info.get('id') != path.name or info.get('phase') != 'backup-ready':
+        raise ValueError('Review retained checkpoints.')
+    archive = path / 'checkpoint.enc'
+    mac = hmac.new(recovery_key(root)[32:], MAGIC, hashlib.sha256)
+    digest = hashlib.sha256(MAGIC)
+    with open_regular(archive, True) as body:
+        remaining = os.fstat(body.fileno()).st_size - len(MAGIC) - 32
+        if remaining < 32 or body.read(len(MAGIC)) != MAGIC:
+            raise ValueError('Checkpoint authentication failed.')
+        while remaining:
+            chunk = body.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError('Checkpoint authentication failed.')
+            mac.update(chunk)
+            digest.update(chunk)
+            remaining -= len(chunk)
+        tag = body.read(33)
+        digest.update(tag)
+        if (not hmac.compare_digest(mac.digest(), tag) or
+                digest.hexdigest() != info.get('archiveSha256')):
+            raise ValueError('Checkpoint authentication failed.')
+
+
+def archive_checkpoints(root, *, selected=None, preview=False):
+    """Under installation_lock, reserve room for one new point or archive an exact ID."""
+    snapshot = inventory(root)
+    active = snapshot['active']
+    if selected is None:
+        ids = [entry['id'] for entry in reversed(active[snapshot['retain'] - 1:])]
+    else:
+        ids = [selected]
+    allowed = {entry['id'] for entry in active if not entry['protected']}
+    if not ids:
+        return
+    if not set(ids) <= allowed:
+        raise ValueError('Review retained checkpoints.')
+    source = directory(root / 'update-backups')
+    archive = root / ARCHIVE
+    if archive.exists() or archive.is_symlink():
+        directory(archive)
+    # Verify the whole plan before moving any directory. Never overwrite an archive.
+    for name in ids:
+        if (archive / name).exists() or (archive / name).is_symlink():
+            raise ValueError('Review retained checkpoints.')
+        authenticate_checkpoint(root, source / name)
+    if preview:
+        return
+    archive.mkdir(mode=0o700, exist_ok=True)
+    directory(archive)
+    for name in ids:
+        destination = archive / name
+        if destination.exists() or destination.is_symlink():
+            raise ValueError('Review retained checkpoints.')
+        (source / name).rename(destination)
+        for folder in (source, archive, root):
+            fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        authenticate_checkpoint(root, destination)
+
+
 def begin(root, version):
     directory(root); directory(root/'secrets')
     current = journal(root)
@@ -196,6 +311,10 @@ def begin(root, version):
     if size < 1 or size > 100*1024**3 or shutil.disk_usage(root).free < size*3+256*1024**2:
         raise ValueError('Insufficient checkpoint space or database exceeds the supported checkpoint limit.')
     backups = root/'update-backups'; backups.mkdir(mode=0o700, exist_ok=True); directory(backups)
+    # Preserve the existing operator retry path after a failed backup. An incomplete
+    # checkpoint must never be rotated as if it were authenticated.
+    if not current or current['phase'] != 'backup-failed':
+        archive_checkpoints(root)
     identity = time.strftime('%Y%m%dT%H%M%SZ',time.gmtime())+'-'+secrets.token_hex(6)
     checkpoint = backups/identity; checkpoint.mkdir(mode=0o700)
     state = {'schemaVersion':1,'id':identity,'candidate':version,'database':database,'phase':'quiescing','createdAt':time.time()}
