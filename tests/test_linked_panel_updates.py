@@ -41,9 +41,9 @@ class LinkedPanelUpdates(unittest.TestCase):
             "issuedAt": self.now, "expiresAt": self.now + 15 * 60_000,
         }
 
-    def sign(self, payload):
+    def sign(self, payload, fields=linked.SIGNED_FIELDS):
         message = self.root / "intent.json"
-        message.write_bytes(json.dumps([payload[key] for key in linked.SIGNED_FIELDS], separators=(",", ":")).encode())
+        message.write_bytes(json.dumps([payload[key] for key in fields], separators=(",", ":")).encode())
         sig = subprocess.run(
             ["openssl", "pkeyutl", "-sign", "-inkey", str(self.key), "-rawin", "-in", str(message)],
             check=True, capture_output=True,
@@ -53,6 +53,25 @@ class LinkedPanelUpdates(unittest.TestCase):
     def verify(self, value, pin=None, last=-1, now=None, target=None):
         return linked.checked_request(value, pin or self.pin, self.current, "testing",
                                       target or self.target, last, self.now if now is None else now)
+
+    def test_maintenance_accepts_only_signed_paired_bounded_operations(self):
+        fields = linked.MAINTENANCE_FIELDS
+        scope = {k: self.payload[k] for k in fields if k in self.payload}
+        scope.update(purpose="bifrost-panel-maintenance-v1", action="archive",
+                     argument="20261210T120000Z-112233445566", expectedRetention=3)
+        def verify(op, last=-1):
+            signed = self.sign(op, fields)
+            return linked.checked_maintenance(signed, self.pin, self.current, "testing", last, self.now)
+        self.assertEqual(verify(scope), scope)
+        self.assertIsNone(verify(scope, self.now))
+        for change in [dict(argument="../folder"), dict(action="delete"), dict(action="retention", argument="1"),
+                       dict(action="retention", argument="11"), dict(hostId=str(uuid4())), dict(expiresAt=self.now)]:
+            self.assertIsNone(verify(dict(scope, **change)))
+        for op in [dict(scope, action="check", argument="", expectedRetention=0), dict(scope, action="retention", argument="5")]:
+            self.assertEqual(verify(op), op)
+        altered = self.sign(scope, fields)
+        altered["payload"] = dict(scope, argument="20261211T120000Z-112233445566")
+        self.assertIsNone(linked.checked_maintenance(altered, self.pin, self.current, "testing", -1, self.now))
 
     def test_independent_parent_key_and_exact_signed_release(self):
         self.assertEqual(linked.pin_identity(self.pin, self.pin["keyId"]), self.pin)

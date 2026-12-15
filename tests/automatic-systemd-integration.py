@@ -144,11 +144,11 @@ try:
     with (root / 'update.lock').open('r+') as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         assert run(ctl + ['start', unit + '.service'], check=False).returncode != 0
-    assert json.loads((root / 'automatic-update-status.json').read_text())['code'] == 'update-apply-failed'
+    assert json.loads((root / 'automatic-update-status.json').read_text())['code'] == 'update-busy'
     assert len((stage / 'applies.jsonl').read_text().splitlines()) == 1
     assert installed in (root / '.env').read_text()
     assert not list(root.glob('.bifrost-panel-update-*')), 'Temporary download staging must be removed'
-    results.append('Interrupted recovery refused before execution; a held installation lock refused Bash apply; no mutation, replay, or staging leak')
+    results.append('Interrupted recovery refused before execution; preflight detected a busy installation before Bash apply; no mutation, replay, or staging leak')
 finally:
     helper.configure(root, False, 'testing')
     assert run(ctl + ['is-active', unit + '.timer'], check=False).returncode != 0

@@ -1,4 +1,4 @@
-# Scheduled panel updates — production candidate, November 12, 2026
+# Scheduled and linked panel updates
 
 ## Existing installations
 
@@ -8,7 +8,7 @@ The supported Alpine PostgreSQL panel layout already supports a signed in-place 
 
 `automatic-panel-updates.py` adds an optional local systemd user timer. It is disabled until the local service account explicitly enables it. It checks once daily at 04:00 server time with up to ten minutes of jitter; missed windows are skipped. Stable is the default channel. Installation-testing users must explicitly select testing. Switching a testing installation to stable requires a manual reviewed transition; scheduling cannot downgrade or change channels.
 
-The helper selects only a newer matching-channel release in the installed compatibility family from the fixed public repository. Stable major-version transitions and 0.x minor-version transitions require explicit manual review; a newer family does not hide a compatible update that remains available. It authenticates the pinned Ed25519 publisher, signed version-bound and expiring manifest, verifier bytes and exact updater bytes before execution. It refuses releases without signed unattended-update support, insufficient disk space, three retained checkpoints, interrupted recovery, changed policy/version, unsafe paths, or competing updates. Download staging is temporary and removed. Recovery checkpoints, existing image versions, databases and game data are never pruned. Review/escrow retained checkpoints through the recovery runbook before scheduling further updates.
+The helper selects only a newer matching-channel release in the installed compatibility family from the fixed public repository. Stable major-version transitions and 0.x minor-version transitions require explicit manual review; a newer family does not hide a compatible update that remains available. It authenticates the pinned Ed25519 publisher, signed version-bound and expiring manifest, verifier bytes and exact updater bytes before execution. It refuses unverified files, unsupported unattended updates, insufficient space, unsafe checkpoints, interrupted recovery, changed policy or competing updates. The updater preserves encrypted checkpoints, image versions, databases and game data.
 
 The updater retains licensing and disclosure settings in unattended mode. The signed existing recovery helper takes an encrypted checkpoint before applying changes. Failed or interrupted apply requires explicit recovery review; scheduling does not force rollback, remove a lock, replay an uncertain operation, or re-enroll a Host. Status is a bounded local JSON record and history is retained in the systemd journal. No inbound port, Controller Docker socket, master-initiated execution, credentials or arbitrary command interface is added.
 
@@ -38,6 +38,18 @@ Local status/journal diagnostics contain bounded codes rather than exception tex
 `version-family-review-required` means the available newer release changes the stable major version, or the minor version of an initial 0.x release. Review the new release and upgrade explicitly; scheduled consent covers compatible-family updates only.
 
 Release discovery follows up to five 100-release pages, bounding each response. If that history is still truncated, `release-discovery-limit` refuses the check instead of claiming the installation is current. Review release history explicitly; no asset is executed on an incomplete discovery.
+
+## Checkpoints and release diagnostics
+
+After upgrading both sides to a release with checkpoint management, open **Hosts → Instance panel updates** on the paired Controller. Existing local linked-update consent and the pinned Controller key are required. The Instance polls outbound about once a minute. The Controller never connects to the machine directly.
+
+- **Check for updates** queues a fresh release check. The dialog distinguishes last contact from the last successful check and explains blocked checks. Checks normally reuse results for 15 minutes or 5 minutes after failure. Requesting a check bypasses the cache and leaves the active checkpoint set intact.
+- **Archive** verifies one selected checkpoint on the Instance, then moves its directory into `archived-update-backups` on the same filesystem. Only the active list and the number of archives in this directory are reported. Older manually escrowed folders are outside this count. The newest checkpoint and the one named by the recovery journal remain protected.
+- **Change retention** sets a local active limit of 2–10 (default 3). The next update verifies the oldest eligible checkpoints and archives enough of them to reserve one slot. Lowering the limit does not move anything immediately. Standalone installations can set the same integer in a private service-owned `checkpoint-retention.json` file under the installation root.
+- The Instance verifies the encrypted envelope HMAC and SHA-256 before and after each move. It refuses untrusted paths, conflicting archive names or an incomplete recovery journal. The archive preserves all files. It **does not free disk space** or replace an independent backup. Keep the recovery key separately escrowed. Restore, deletion and external backup transfers remain local operations.
+- Every request is scoped to the paired Instance, installed version and channel, signed, and expires after 15 minutes. Archive and retention requests require fresh administrator MFA. The Instance checks the expected policy before acting and rejects replayed requests. A missing receipt after an interruption requires checking the inventory before retrying.
+
+Older updaters can still apply an offered compatible panel upgrade. If the previous three-checkpoint limit prevents any offer, use the signed in-place update for the first compatible release from the Instance console. An older updater cannot receive a remote maintenance request. Keep the existing pairing and all recovery data.
 
 ## Controller-requested updates for a paired Instance
 

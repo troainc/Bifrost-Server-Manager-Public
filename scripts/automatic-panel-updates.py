@@ -13,6 +13,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -21,6 +22,10 @@ SIGNER = '1dba79e7a3d2608b42a5324089d4db548567999210ffbf3dd96ce5cb63a92e6a'
 VERSION = re.compile(r'v(\d+)\.(\d+)\.(\d+)(?:-(?:installtest|alpha)\.(\d+)(?:\.(\d+))?)?')
 ALLOWED_HOSTS = {'api.github.com', 'github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'}
 UNIT = 'bifrost-panel-update'
+
+recovery_spec = importlib.util.spec_from_file_location('bifrost_recovery', Path(__file__).with_name('update-recovery.py'))
+recovery = importlib.util.module_from_spec(recovery_spec)
+recovery_spec.loader.exec_module(recovery)
 
 
 def failure_code(error):
@@ -40,6 +45,12 @@ def failure_code(error):
         'Release discovery exceeded its bounded history; manual review required.': 'release-discovery-limit',
     }
     if str(error) in known: return known[str(error)]
+    if isinstance(error, BlockingIOError): return 'update-busy'
+    if str(error) == 'Review retained checkpoints.': return 'checkpoint-review-required'
+    if str(error) == 'Checkpoint authentication failed.': return 'checkpoint-verification-failed'
+    if isinstance(error, urllib.error.HTTPError):
+        return 'release-rate-limited' if error.code in (403, 429) else 'release-unavailable'
+    if isinstance(error, (urllib.error.URLError, TimeoutError)): return 'release-unavailable'
     if isinstance(error, subprocess.TimeoutExpired): return 'host-command-timeout'
     if isinstance(error, subprocess.CalledProcessError):
         command = error.cmd[0] if isinstance(error.cmd, (list, tuple)) else ''
@@ -194,12 +205,17 @@ def check(root, apply=False, *, linked=False, exact_target=None, before_apply=No
             raise ValueError('This release has no verified unattended updater; manual update required.')
         bundles = [item for item in verified['artifacts'] if item['name'] == f'bifrost-linux-amd64-{target}.tar.gz']
         if len(bundles) != 1: raise ValueError('Signed Controller bundle is missing.')
-        # Bound repeated unattended checkpoints; never prune recovery or game data.
-        backups = root / 'update-backups'
-        if backups.exists():
-            protected(backups, True)
-            if len(list(backups.iterdir())) >= 3:
-                raise ValueError('Review and escrow retained update checkpoints before another automatic update.')
+        # Read-only preflight. The signed recovery helper repeats these checks under
+        # the installation lock and archives only when actually creating a checkpoint.
+        try:
+            with recovery.installation_lock(root, inherit=False):
+                recovery.archive_checkpoints(root, preview=True)
+        except BlockingIOError:
+            raise
+        except (ValueError, OSError, KeyError, TypeError, AttributeError) as error:
+            if str(error) == 'Checkpoint authentication failed.':
+                raise
+            raise ValueError('Review retained checkpoints.') from error
         if shutil.disk_usage(root).free < 8 * 1024**3 + 3 * bundles[0]['size']:
             raise ValueError('Insufficient free storage for staged update and recovery.')
         status('ready', installed=installed, target=target, channel=channel, signer=SIGNER)
