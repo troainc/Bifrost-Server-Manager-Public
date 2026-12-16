@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.17",
-  "buildName": "Operator Workspaces",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.17 - Operator Workspaces",
+  "version": "v0.1.0-alpha.56.18",
+  "buildName": "Operator Feedback",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.18 - Operator Feedback",
   "status": "candidate"
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.17
+VERSION=v0.1.0-alpha.56.18
 # BIFROST_UNATTENDED_UPDATE=1
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
@@ -208,10 +208,57 @@ update_exit(){
   exit "$status"
 }
 trap update_exit EXIT
+
+report_linked_progress(){
+  [[ "$unattended" == true ]] || return 0
+  # 56.17 validates the bridge schema strictly. Its bounded diagnostics reason
+  # accepts these stage markers without exposing any new authorization surface.
+  # The caller's authenticated applying receipt ties each marker to the update.
+  timeout 3s python3 -B - "$root" "$previous_version" "$VERSION" "$1" <<'LINKED_PROGRESS_PY' >/dev/null 2>&1 || true
+import datetime, importlib.util, os, pathlib, stat, sys
+root = pathlib.Path(sys.argv[1])
+installed, target, stage = sys.argv[2:]
+if stage not in {"downloading", "verifying", "checkpointing", "checkpoint-saved", "loading-images", "restarting"}:
+    raise SystemExit(1)
+
+def protected_file(path):
+    info = path.lstat()
+    return (path.resolve() == path and info.st_uid == os.getuid() and
+            stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not info.st_mode & 0o022)
+
+scripts = root / "scripts"
+local_bridge = scripts / "linked-panel-updates.py"
+for path in (local_bridge, scripts / "automatic-panel-updates.py", scripts / "update-recovery.py"):
+    if not protected_file(path): raise SystemExit(1)
+spec = importlib.util.spec_from_file_location("local_linked_updater", local_bridge)
+bridge = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bridge)
+policy = bridge.read_json(root / "linked-update-policy.json")
+receipt = bridge.read_json(root / "linked-update-receipt.json")
+check = bridge.read_json(root / "linked-update-check.json")
+if (policy.get("enabled") is not True or receipt.get("state") != "applying" or
+        receipt.get("target") != target or check.get("event") != "started" or
+        check.get("target") != target or check.get("installed") != installed or
+        check.get("channel") != policy.get("channel")):
+    raise SystemExit(0)
+started_at = datetime.datetime.fromisoformat(check["at"]).timestamp() * 1000
+if started_at < receipt["issuedAt"]: raise SystemExit(0)
+actual, port = bridge.current_install(root)
+if actual != installed: raise SystemExit(0)
+token = bridge.read_json(root / "panel-updater/bridge.json")["token"]
+cached = bridge.read_json(root / "linked-readiness.json")
+diagnostics = dict(checkedAt=cached.get("checkedAt"), successfulAt=cached.get("successfulAt"),
+                   reason="progress-" + stage, checkpoints=None)
+bridge.exchange(port, token, installed, policy["channel"], target, receipt, diagnostics)
+LINKED_PROGRESS_PY
+}
+
 base="https://github.com/troainc/Bifrost-Server-Manager-Public/releases/download/$VERSION"
 bundle="bifrost-linux-amd64-$VERSION.tar.gz"
+report_linked_progress downloading
 fetch_release_asset "$bundle" "$scratch/$bundle"
 fetch_release_asset SHA256SUMS "$scratch/SHA256SUMS"
+report_linked_progress verifying
 verify_signed_release "$scratch" "$bundle"
 (cd "$scratch" && grep -F "  $bundle" SHA256SUMS | sha256sum --check --status) || fail 'Package checksum failed.'
 python3 - "$scratch/$bundle" "$scratch/package" <<'PY'
@@ -229,7 +276,9 @@ PY
 
 recovery_helper="$scratch/package/scripts/update-recovery.py"
 [[ -f "$recovery_helper" && ! -L "$recovery_helper" ]] || fail 'This candidate lacks authenticated update recovery. Use a newly reviewed matching release; the current installation was not changed.'
+report_linked_progress checkpointing
 checkpoint=$(python3 "$recovery_helper" begin --root "$root" --version "$VERSION") || fail 'Pre-update recovery checkpoint failed. Installation changes were refused.'
+report_linked_progress checkpoint-saved
 printf '\nAn encrypted database/configuration/key checkpoint is retained. Escrow secrets/update_recovery.key separately.\n'
 printf '\nThis is a testing release. Qualified deployment review is still pending.\n'
 test_intake=''
@@ -246,6 +295,7 @@ TEST_INTAKE_PY
   '') ;;
   *) fail 'Answer y or n for testing intake.';;
 esac
+report_linked_progress loading-images
 run_task 'Load verified update images' docker load --input "$scratch/package/customer-images.tar"
 python3 - "$scratch/package/customer-images.tar" "$scratch/package/IMAGE-LOCK.json" <<'IMAGE_IDENTITY_PY'
 """Verify Docker image identity against the checksummed release archive.
@@ -409,6 +459,7 @@ if [[ -f "$scratch/package/scripts/linked-panel-updates.py" ]]; then
   install -m 0600 "$scratch/package/scripts/linked-panel-updates.py" "$root/scripts/linked-panel-updates.py"
 fi
 cp "$scratch/package/IMAGE-LOCK.json" IMAGE-LOCK.json
+report_linked_progress restarting
 python3 - .env "$VERSION" <<'PY'
 import pathlib,sys
 p=pathlib.Path(sys.argv[1]);lines=p.read_text().splitlines();version=sys.argv[2]
