@@ -1,3 +1,8 @@
+## v0.1.0-alpha.56.18 - Operator Feedback (2026-12-16)
+
+The signed updater can report verified execution milestones through an existing linked Instance bridge, including from Alpha 56.17. Reporting a milestone cannot authorize an update and an unavailable bridge does not interrupt the verified update. Debian and Ubuntu continue to use the same signed testing bundle.
+
+
 ## v0.1.0-alpha.56.17 - Operator Workspaces (2026-12-16)
 
 Testing candidate metadata for the shared Master and customer panel layouts. The update status panel follows the paired Instance’s reported stages. Existing checkpoint verification, approval and recovery rules apply.

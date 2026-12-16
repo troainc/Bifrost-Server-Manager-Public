@@ -53,6 +53,8 @@ Older updaters can still apply an offered compatible panel upgrade. If the previ
 
 ## Controller-requested updates for a paired Instance
 
+From Alpha 56.18, the signed updater reports download, verification, checkpoint, image load, and restart milestones through the authenticated Instance bridge. The parent accepts milestones only for its matching applying request. Alpha 56.17 Instances can report these milestones while installing the new release. Local and scheduled updates do not report linked progress unless they are executing that approved request. If the bridge is temporarily unavailable, the update continues and Master retains the last reported milestone. A completed receipt and the matching installed version confirm success.
+
 Use a release that includes the linked updater on both the parent Controller and the Instance. Existing installations first need the normal signed installer update. Have a newer signed release on the same channel for the acceptance test.
 
 On the Instance, the local Bifrost service account enables linked updates and supplies the paired Controller's Ed25519 fingerprint. In the Controller panel, find it under Deployment in the public pairing identity.
