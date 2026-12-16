@@ -1,3 +1,10 @@
+## v0.1.0-alpha.56.17 - Operator Workspaces (2026-12-16)
+
+Testing candidate metadata for the shared Master and customer panel layouts. The update status panel follows the paired Instance’s reported stages. Existing checkpoint verification, approval and recovery rules apply.
+
+The public package contains the installer and compiled release artifacts. Use the signed testing release when it has been published and verified. Debian and Ubuntu use the same signed bundle. Existing Instances use an in-place panel update, and Host Agents update separately.
+
+
 ## v0.1.0-alpha.56.16 - Checkpoint Management (2026-12-14)
 
 Paired Instances report release checks and blockers. From Hosts, administrators can check for updates, view recovery points, archive an older checkpoint or change the active limit from 2 to 10. The default is 3. The Instance verifies encrypted checkpoints and moves older ones to its local archive as needed before an update. Archives still use disk space.

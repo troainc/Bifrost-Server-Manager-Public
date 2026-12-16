@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.16",
-  "buildName": "Checkpoint Management",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.16 - Checkpoint Management",
+  "version": "v0.1.0-alpha.56.17",
+  "buildName": "Operator Workspaces",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.17 - Operator Workspaces",
   "status": "candidate"
 }
