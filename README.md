@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.21 - Recovery and Game Catalog (2026-12-18)
+
+Master shows activity while waiting for an Instance to acknowledge an update, confirmed milestones during application, and a support reference for failed updates. Reviewed Linux game recipes now include Palworld, Valheim and Stationeers on newly approved Hosts. Game restores preserve existing runtime files.
+
 ## v0.1.0-alpha.56.20 - Update Recovery (2026-12-17)
 
 This testing candidate keeps the expected file modes for known Compose credentials during checkpoint recovery and rejects an unusable localhost address during setup. Master shows the last confirmed update milestone while the Instance restarts.
