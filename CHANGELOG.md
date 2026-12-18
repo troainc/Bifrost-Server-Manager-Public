@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.20 - Update Recovery (2026-12-17)
+
+This testing candidate keeps the expected file modes for known Compose credentials during checkpoint recovery and rejects an unusable localhost address during setup. Master shows the last confirmed update milestone while the Instance restarts.
+
 ## v0.1.0-alpha.56.19 - Operator Feedback (2026-12-16)
 
 The signed updater can report verified execution milestones through an existing linked Instance bridge, including from Alpha 56.17. Reporting a milestone cannot authorize an update and an unavailable bridge does not interrupt the verified update. Debian and Ubuntu continue to use the same signed testing bundle.

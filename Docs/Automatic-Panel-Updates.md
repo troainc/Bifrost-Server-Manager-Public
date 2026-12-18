@@ -55,6 +55,8 @@ Older updaters can still apply an offered compatible panel upgrade. If the previ
 
 From Alpha 56.18, the signed updater reports download, verification, checkpoint, image load, and restart milestones through the authenticated Instance bridge. The parent accepts milestones only for its matching applying request. Alpha 56.17 Instances can report these milestones while installing the new release. Local and scheduled updates do not report linked progress unless they are executing that approved request. If the bridge is temporarily unavailable, the update continues and Master retains the last reported milestone. A completed receipt and the matching installed version confirm success.
 
+When candidate image tags are distinct from the installed stack, the updater imports and verifies the new images before it pauses the panel. If the tags overlap or cannot be established, it creates the recovery checkpoint before importing images. During checkpoint creation and restart the local updater bridge is offline, so Master retains the last confirmed stage until the replacement panel reports its health. The checkpoint still contains the database, configuration and keys.
+
 Use a release that includes the linked updater on both the parent Controller and the Instance. Existing installations first need the normal signed installer update. Have a newer signed release on the same channel for the acceptance test.
 
 On the Instance, the local Bifrost service account enables linked updates and supplies the paired Controller's Ed25519 fingerprint. In the Controller panel, find it under Deployment in the public pairing identity.
@@ -68,3 +70,7 @@ After the Instance checks in, open **Hosts → [Instance name] → Instance pane
 Run the same helper with `status` to check the Instance's local consent and last request receipt, or with `disable` to stop receiving requests. A panel restart can interrupt status delivery. The next check reports the saved result. If the local updater reports a failed or interrupted change, examine its journal and retained checkpoint before submitting a new request.
 
 Linked updates use the existing signed release and recovery checks. The Instance approves the Controller key locally and independently checks the signed request, exact target and expiration. Its helper communicates outbound through the existing pairing and never accepts a URL or executable command from the Controller.
+
+## Recover an interrupted 56.19 panel update
+
+Download the installer for the signed maintenance release and verify its SHA-256 against the release instructions. Use a terminal on the affected Instance. Run the verified installer with `--recover-panel` as the existing `bifrost` account, for example `sudo -u bifrost -H bash /readable/path/install.sh --recover-panel`. The installer authenticates the standalone recovery helper against the pinned publisher before running it. The existing journal shows the checkpoint ID. Confirm that exact ID by typing `RECOVER` followed by a space and the ID. Keep the original database and checkpoint available until the panel is healthy.

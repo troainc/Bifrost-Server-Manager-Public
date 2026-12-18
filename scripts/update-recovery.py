@@ -24,6 +24,11 @@ import time
 MAGIC = b'BIFREC01'
 MANAGED = ('control-plane', 'web', 'https')
 
+
+class RecoveryRestartError(RuntimeError):
+    pass
+
+
 @contextlib.contextmanager
 def installation_lock(root, *, inherit=True):
     directory(root)
@@ -457,10 +462,22 @@ def recover(root,confirmation):
                 if dest.exists():regular(dest)
                 else:dest.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
                 pending=dest.with_name(dest.name+'.recovery-next')
-                copy_private(old,pending);os.replace(pending,dest)
-                if folder=='config':dest.chmod(0o644)
+                copy_private(old, pending)
+                # Compose bind-mounts these files into non-root containers.
+                # The host secrets directory remains service-owned and private.
+                mounted_secrets = {
+                    'panel-cert.pem', 'panel-key.pem', 'postgres_owner_password.txt',
+                    'bifrost_app_password.txt', 'rate_limit_pepper.txt', 'mfa_encryption_key.txt',
+                    'agent-job-signing-private.pem', 'local-host-bootstrap.json',
+                }
+                if folder == 'config' or (len(relative.parts) == 1 and relative.name in mounted_secrets):
+                    pending.chmod(0o644)
+                os.replace(pending, dest)
         command(root,['config','--quiet'])
-        command(root,['up','-d','--no-deps','--wait','--wait-timeout','180',*MANAGED])
+        try:
+            command(root, ['up', '-d', '--no-deps', '--wait', '--wait-timeout', '180', *MANAGED])
+        except (RuntimeError, subprocess.TimeoutExpired) as error:
+            raise RecoveryRestartError from error
         state['phase']='recovered';state['recoveredAt']=time.time();atomic_json(root/'update-journal.json',state)
     return {'phase':'recovered','database':database,'originalDatabasePreserved':True}
 
@@ -484,5 +501,7 @@ def run_action(args,root):
 
 if __name__=='__main__':
     try:main()
+    except RecoveryRestartError:
+        raise SystemExit('BIFROST_RECOVERY_PANEL_RESTART_FAILED: The database was restored. Inspect panel service health before retrying recovery. The journal, checkpoint and original database were retained.')
     except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,tarfile.TarError):
         raise SystemExit('Bifrost recovery refused or failed. Retain the journal/checkpoint and inspect local diagnostics; no database or volume was deleted.')

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.19
+VERSION=v0.1.0-alpha.56.20
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
 readonly RELEASE_SIGNER_SPKI_SHA256=1dba79e7a3d2608b42a5324089d4db548567999210ffbf3dd96ce5cb63a92e6a
@@ -686,6 +686,21 @@ if [[ "${BIFROST_REINSTALL:-0}" == 1 || "${1:-}" == --reinstall ]]; then fail "L
 if [[ "${1:-}" == --verify-release ]]; then
   shift; verify_local_release "$@"; exit $?
 fi
+if [[ "${1:-}" == --recover-panel ]]; then
+  [[ $# -eq 1 ]] || fail 'Unexpected recovery arguments.'
+  [[ $(id -un) == bifrost && $(id -u) != 0 ]] || fail 'Use the existing non-root bifrost service account for recovery.'
+  [[ -r /dev/tty ]] || fail 'Run panel recovery in an interactive terminal.'
+  recovery_stage=$(mktemp -d)
+  trap 'rm -f -- "$recovery_stage"/{update-recovery.py,release-signing-public.pem,release-manifest.json,release-manifest.sig,release-manifest.py}; rmdir -- "$recovery_stage"' EXIT
+  fetch_release_asset update-recovery.py "$recovery_stage/update-recovery.py"
+  verify_signed_release "$recovery_stage" update-recovery.py
+  export DOCKER_HOST="unix:///run/user/$(id -u)/docker.sock"
+  recovery_root="$HOME/.local/share/bifrost"
+  python3 -B "$recovery_stage/update-recovery.py" review --root "$recovery_root"
+  read -r -p 'Type RECOVER followed by the exact checkpoint ID: ' confirmation </dev/tty || fail 'Recovery confirmation was not received.'
+  python3 -B "$recovery_stage/update-recovery.py" recover --root "$recovery_root" --confirmation "$confirmation"
+  exit 0
+fi
 if [[ "${1:-}" == --update ]]; then
   [[ $# -eq 1 ]] || fail 'Unexpected arguments.'
   update_stage=$(mktemp -d)
@@ -696,7 +711,7 @@ if [[ "${1:-}" == --update ]]; then
   rm -f "$update_stage/update.sh" "$update_stage/release-signing-public.pem" "$update_stage/release-manifest.json" "$update_stage/release-manifest.sig" "$update_stage/release-manifest.py"; rmdir "$update_stage"
   exit 0
 fi
-[[ "${1:-}" != --help ]] || { echo 'Use --verify-release /absolute/directory to verify every signed local artifact without installing. Set BIFROST_RELEASE_DIRECTORY to that physical local directory for unpublished testing; missing assets fail without network fallback. Docker/vendor prerequisites still need their normal sources. Run bash install.sh to choose Controller, standalone Instance node, or Hybrid. Pass --controller, --instance, or --hybrid; --host installs only an Agent for an existing Controller. Fresh amd64 Instances prepare an isolated Host. After licensing, independent setup authorizes it locally; a Controller join requires that Controller approval. Earlier/manual Installs can use --host --join-instance. --resume-local-host resumes interrupted fresh pre-join preparation as root. Existing Hosts can use --host --upgrade; revoked Hosts can use --host --upgrade --re-enroll.'; exit 0; }
+[[ "${1:-}" != --help ]] || { echo 'Use --recover-panel as the existing bifrost account to recover a retained checkpoint. Use --verify-release /absolute/directory to verify every signed local artifact without installing. Set BIFROST_RELEASE_DIRECTORY to that physical local directory for unpublished testing; missing assets fail without network fallback. Docker/vendor prerequisites still need their normal sources. Run bash install.sh to choose Controller, standalone Instance node, or Hybrid. Pass --controller, --instance, or --hybrid; --host installs only an Agent for an existing Controller. Fresh amd64 Instances prepare an isolated Host. After licensing, independent setup authorizes it locally; a Controller join requires that Controller approval. Earlier/manual Installs can use --host --join-instance. --resume-local-host resumes interrupted fresh pre-join preparation as root. Existing Hosts can use --host --upgrade; revoked Hosts can use --host --upgrade --re-enroll.'; exit 0; }
 if [[ "${1:-}" == --resume-local-host ]]; then
   [[ $(id -u) -eq 0 && ( $# -eq 1 || ( $# -eq 2 && "$2" == --upgrade ) ) ]] || fail 'Resume local Host preparation as the VM administrator. Optional --upgrade updates only its prepared pre-join services; this does not reinstall or wipe the panel.'
   BIFROST_PREJOIN_UPGRADE=0; [[ ${2:-} != --upgrade ]] || BIFROST_PREJOIN_UPGRADE=1
@@ -758,9 +773,13 @@ for tool in sha256sum tar awk sed sort; do command -v "$tool" >/dev/null || fail
 bootstrap_prerequisites
 ui_step '03 / 06   Make it yours' 'Choose the address and port for your new panel.'
 default_address=$(hostname -I 2>/dev/null | awk '{print $1}')
-read -r -p "VM IP or hostname [${default_address:-localhost}]: " address </dev/tty
-address=${address:-${default_address:-localhost}}
-[[ "$address" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || fail 'Enter a hostname or IPv4 address without a URL or port.'
+address_prompt="VM IP or hostname${default_address:+ [$default_address]}: "
+while true; do
+  read -r -p "$address_prompt" address </dev/tty || fail 'No panel address was received.'
+  address=${address:-$default_address}
+  if [[ "$address" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "${address,,}" != localhost ]]; then break; fi
+  printf 'Enter a VM hostname or IPv4 address reachable from your browser, without a URL or port.\n' >&2
+done
 port=8443
 if [[ ${BIFROST_INSTALL_ADVANCED:-0} == 1 ]]; then read -r -p 'HTTPS port [8443]: ' port </dev/tty; port=${port:-8443}; fi
 printf 'Using HTTPS port %s. Advanced settings: BIFROST_INSTALL_ADVANCED=1.\n' "$port"

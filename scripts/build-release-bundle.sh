@@ -69,6 +69,6 @@ python3 scripts/verify-image-archive.py "$output/package/customer-images.tar" "$
 python3 scripts/write-image-identities.py "$output/package/customer-images.tar" "$output/package/IMAGE-LOCK.json" "$output/package/IMAGE-IDENTITIES.json"
 
 tar -czf "$output/bifrost-linux-amd64-$version.tar.gz" -C "$output/package" .
-cp install.sh update.sh "$output/"
+cp install.sh update.sh scripts/update-recovery.py "$output/"
 python3 scripts/write-release-checksums.py "$output"
 printf 'Created compiled customer release %s; host/game acceptance remains pending.\n' "$version"

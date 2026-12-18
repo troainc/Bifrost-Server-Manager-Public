@@ -10,7 +10,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPORTER = (ROOT / "update.sh").read_text().split("<<'LINKED_PROGRESS_PY'", 1)[1].split("\nLINKED_PROGRESS_PY", 1)[0].split("\n", 1)[1]
 INSTALLED = "v0.1.0-alpha.56.17"
-TARGET = "v0.1.0-alpha.56.19"
+TARGET = "v0.1.0-alpha.56.20"
 
 
 class LinkedProgress(unittest.TestCase):

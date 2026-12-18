@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.19",
-  "buildName": "Operator Feedback",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.19 - Operator Feedback",
+  "version": "v0.1.0-alpha.56.20",
+  "buildName": "Update Recovery",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.20 - Update Recovery",
   "status": "candidate"
 }

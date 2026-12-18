@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.19
+VERSION=v0.1.0-alpha.56.20
 # BIFROST_UNATTENDED_UPDATE=1
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
@@ -218,7 +218,7 @@ report_linked_progress(){
 import datetime, importlib.util, os, pathlib, stat, sys
 root = pathlib.Path(sys.argv[1])
 installed, target, stage = sys.argv[2:]
-if stage not in {"downloading", "verifying", "checkpointing", "checkpoint-saved", "loading-images", "restarting"}:
+if stage not in {"downloading", "verifying", "staging-images", "checkpointing", "checkpoint-after-staging", "checkpoint-saved", "loading-images", "restarting"}:
     raise SystemExit(1)
 
 def protected_file(path):
@@ -276,28 +276,68 @@ PY
 
 recovery_helper="$scratch/package/scripts/update-recovery.py"
 [[ -f "$recovery_helper" && ! -L "$recovery_helper" ]] || fail 'This candidate lacks authenticated update recovery. Use a newly reviewed matching release; the current installation was not changed.'
-report_linked_progress checkpointing
-checkpoint=$(python3 "$recovery_helper" begin --root "$root" --version "$VERSION") || fail 'Pre-update recovery checkpoint failed. Installation changes were refused.'
-report_linked_progress checkpoint-saved
-printf '\nAn encrypted database/configuration/key checkpoint is retained. Escrow secrets/update_recovery.key separately.\n'
-printf '\nThis is a testing release. Qualified deployment review is still pending.\n'
-test_intake=''
-if [[ "$unattended" != true ]]; then read -r -p 'Enable license testing before completing your local review? [y/N, Enter keeps setting]: ' test_intake </dev/tty; fi
-case "$test_intake" in
-  [Yy]|[Nn])
-    test_value=false; [[ "$test_intake" != [Yy] ]] || test_value=true
-    python3 - "$root/.env" "$test_value" <<'TEST_INTAKE_PY'
-import pathlib,sys
-p=pathlib.Path(sys.argv[1]);lines=[line for line in p.read_text().splitlines() if line.partition('=')[0]!='BIFROST_LICENSE_TEST_INTAKE']
-p.write_text('\n'.join(lines+[f'BIFROST_LICENSE_TEST_INTAKE={sys.argv[2]}'])+'\n');p.chmod(0o600)
-TEST_INTAKE_PY
-    ;;
-  '') ;;
-  *) fail 'Answer y or n for testing intake.';;
-esac
-report_linked_progress loading-images
-run_task 'Load verified update images' docker load --input "$scratch/package/customer-images.tar"
-python3 - "$scratch/package/customer-images.tar" "$scratch/package/IMAGE-LOCK.json" <<'IMAGE_IDENTITY_PY'
+
+can_stage_images(){
+  local current_images current_containers running_images=''
+  local -a containers
+  current_images=$(cd "$root" && docker compose config --images 2>/dev/null) || return 1
+  [[ -n "$current_images" ]] || return 1
+  current_containers=$(cd "$root" && docker compose ps --all --quiet 2>/dev/null) || return 1
+  if [[ -n "$current_containers" ]]; then
+    mapfile -t containers <<< "$current_containers"
+    running_images=$(docker inspect --type container --format '{{.Config.Image}}' "${containers[@]}" 2>/dev/null) || return 1
+  fi
+  python3 - "$scratch/package/customer-images.tar" "$VERSION" "$current_images"$'\n'"$running_images" <<'STAGE_IMAGES_PY' 2>/dev/null
+import json
+import pathlib
+import sys
+import tarfile
+
+archive_path, version, current_images = sys.argv[1:]
+expected = {f"bifrost/{part}:{version}" for part in ("control-plane", "web", "postgres")}
+
+def canonical(reference):
+    reference = reference.split("@", 1)[0]
+    for prefix in ("docker.io/", "index.docker.io/", "registry-1.docker.io/"):
+        if reference.startswith(prefix):
+            return reference.removeprefix(prefix)
+    return reference
+
+try:
+    current = {canonical(line.strip()) for line in current_images.splitlines() if line.strip()}
+    if not current or current & expected:
+        raise ValueError("Candidate tags overlap the installed stack.")
+    with tarfile.open(archive_path, "r:") as archive:
+        metadata = {}
+        for entry in archive:
+            name = str(pathlib.PurePosixPath(entry.name))
+            if name not in {"manifest.json", "index.json", "repositories"}:
+                continue
+            if name == "repositories" or name in metadata or not entry.isfile() or entry.size > 1024 * 1024:
+                raise ValueError("Cannot establish all image tag destinations.")
+            metadata[name] = json.load(archive.extractfile(entry))
+        tags = [canonical(tag) for image in metadata["manifest.json"] for tag in image["RepoTags"]]
+        if len(tags) != len(expected) or set(tags) != expected:
+            raise ValueError("Unexpected Docker archive tags.")
+        if "index.json" in metadata:
+            refs = []
+            for image in metadata["index.json"]["manifests"]:
+                annotations = image["annotations"]
+                ref = canonical(annotations["io.containerd.image.name"])
+                alias = canonical(annotations["org.opencontainers.image.ref.name"])
+                if alias not in {ref, version}:
+                    raise ValueError("Unexpected OCI tag alias.")
+                refs.append(ref)
+            if len(refs) != len(expected) or set(refs) != expected:
+                raise ValueError("Unexpected OCI archive tags.")
+except (AttributeError, KeyError, OSError, TypeError, ValueError, tarfile.TarError):
+    raise SystemExit(1)
+STAGE_IMAGES_PY
+}
+
+load_verified_images(){
+  run_task 'Load verified update images' docker load --input "$scratch/package/customer-images.tar"
+  python3 - "$scratch/package/customer-images.tar" "$scratch/package/IMAGE-LOCK.json" <<'IMAGE_IDENTITY_PY'
 """Verify Docker image identity against the checksummed release archive.
 
 Classic Docker reports the config digest as Id; containerd reports the manifest
@@ -427,6 +467,40 @@ if __name__ == "__main__":
     except (ValueError, KeyError, IndexError, OSError, tarfile.TarError, subprocess.CalledProcessError) as error:
         raise SystemExit(str(error))
 IMAGE_IDENTITY_PY
+}
+
+test_intake=''
+license_url=''
+if [[ "$unattended" != true ]]; then
+  read -r -p 'Enable license testing before completing your local review? [y/N, Enter keeps setting]: ' test_intake </dev/tty
+  case "$test_intake" in ''|[Yy]|[Nn]) ;; *) fail 'Answer y or n for testing intake.';; esac
+  read -r -p 'Master license HTTPS URL (Enter keeps existing configuration): ' license_url </dev/tty
+  if [[ -n "$license_url" ]]; then
+    read -r -p 'Public verification PEM file path (on this VM, readable by bifrost): ' key_file </dev/tty
+  fi
+fi
+
+checkpoint_stage=checkpointing
+if can_stage_images; then
+  report_linked_progress staging-images
+  load_verified_images
+  checkpoint_stage=checkpoint-after-staging
+fi
+report_linked_progress "$checkpoint_stage"
+checkpoint=$(python3 "$recovery_helper" begin --root "$root" --version "$VERSION") || fail 'Pre-update recovery checkpoint failed. Installation changes were refused.'
+printf '\nAn encrypted database/configuration/key checkpoint is retained. Escrow secrets/update_recovery.key separately.\n'
+printf '\nThis is a testing release. Qualified deployment review is still pending.\n'
+if [[ -n "$test_intake" ]]; then
+  test_value=false; [[ "$test_intake" != [Yy] ]] || test_value=true
+  python3 - "$root/.env" "$test_value" <<'TEST_INTAKE_PY'
+import pathlib,sys
+p=pathlib.Path(sys.argv[1]);lines=[line for line in p.read_text().splitlines() if line.partition('=')[0]!='BIFROST_LICENSE_TEST_INTAKE']
+p.write_text('\n'.join(lines+[f'BIFROST_LICENSE_TEST_INTAKE={sys.argv[2]}'])+'\n');p.chmod(0o600)
+TEST_INTAKE_PY
+fi
+# The old panel bridge is down during the protected change window. The linked
+# updater sends its final receipt once the replacement panel is healthy.
+if [[ "$checkpoint_stage" == checkpointing ]]; then load_verified_images; fi
 cd "$root"
 backup="update-backups/$checkpoint"
 python3 "$recovery_helper" applying --root "$root" >/dev/null
@@ -459,7 +533,6 @@ if [[ -f "$scratch/package/scripts/linked-panel-updates.py" ]]; then
   install -m 0600 "$scratch/package/scripts/linked-panel-updates.py" "$root/scripts/linked-panel-updates.py"
 fi
 cp "$scratch/package/IMAGE-LOCK.json" IMAGE-LOCK.json
-report_linked_progress restarting
 python3 - .env "$VERSION" <<'PY'
 import pathlib,sys
 p=pathlib.Path(sys.argv[1]);lines=p.read_text().splitlines();version=sys.argv[2]
@@ -467,10 +540,7 @@ updates={'BIFROST_VERSION':version,'BIFROST_CONTROL_PLANE_IMAGE':f'bifrost/contr
 lines=[line for line in lines if line.partition('=')[0] not in updates]
 p.write_text('\n'.join(lines+[f'{k}={v}' for k,v in updates.items()])+'\n')
 PY
-license_url=''
-if [[ "$unattended" != true ]]; then read -r -p 'Master license HTTPS URL (Enter keeps existing configuration): ' license_url </dev/tty; fi
 if [[ -n "$license_url" ]]; then
-  read -r -p 'Public verification PEM file path (on this VM, readable by bifrost): ' key_file </dev/tty
   python3 - "$root" "$license_url" "$key_file" <<'LICENSE_SETUP_PY'
 import pathlib,re,subprocess,sys,urllib.parse
 root=pathlib.Path(sys.argv[1]); raw=sys.argv[2]; key=pathlib.Path(sys.argv[3])
