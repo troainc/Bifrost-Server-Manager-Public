@@ -1,3 +1,11 @@
+## v0.1.0-alpha.56.25 - Active Installations and Archive (2026-12-20)
+
+Master lists valid licenses in Active installations and moves revoked and deactivated licenses into a separate searchable Archive. Existing license records and check-in history are preserved. The testing bundle version advances for Controller-to-Instance updates.
+
+## v0.1.0-alpha.56.24 - DB-IP Licensing Workspace (2026-12-20)
+
+Matching source metadata for the Master DB-IP licensing workspace. The signed testing release remains Alpha 56.23.
+
 ## v0.1.0-alpha.56.23 - Installation Reservation Recovery (2026-12-20)
 
 Master and the Linux Host Agent check the failed game instance before releasing its reserved resources. Unrelated game profiles stay in place. Activity still requires authenticated inspection evidence, and blueprints show when a Host needs recovery before another installation.

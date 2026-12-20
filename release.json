@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.23",
-  "buildName": "Installation Reservation Recovery",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.23 - Installation Reservation Recovery",
+  "version": "v0.1.0-alpha.56.25",
+  "buildName": "Active Installations and Archive",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.25 - Active Installations and Archive",
   "status": "candidate"
 }
