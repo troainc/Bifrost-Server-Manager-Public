@@ -309,32 +309,46 @@ prepare_automatic_instance_host() {
   # home as their working directory. All preparation paths below are absolute.
   cd / || fail 'Cannot select a safe local Host preparation directory.'
   local game=bifrost-games game_home game_uid panel_home panel_uid stage package_root digest node_root
+  local enrolled=false config host_setup_lock
+  local -a as_game
+  exec {host_setup_lock}>/run/bifrost-local-host-setup.lock
+  flock -n "$host_setup_lock" || fail 'Another local Host setup or upgrade is already running.'
   panel_home=$(getent passwd bifrost | cut -d: -f6); panel_uid=$(id -u bifrost)
+  if [[ ${BIFROST_PREJOIN_UPGRADE:-0} == 1 ]]; then id "$game" >/dev/null 2>&1 || fail 'The Instance has no prepared local Host.'; fi
   if ! id "$game" >/dev/null 2>&1; then useradd --create-home --user-group --shell /usr/sbin/nologin --comment 'Bifrost isolated game Host' "$game"; fi
   game_uid=$(id -u "$game"); game_home=$(getent passwd "$game" | cut -d: -f6)
   [[ "$game_uid" -ne 0 && "$game_uid" -ne "$panel_uid" && "$game_home" == /home/bifrost-games && -d "$game_home" && ! -L "$game_home" && $(stat -c %u "$game_home") -eq "$game_uid" ]] || fail 'Unsafe game-service account; preserving existing state.'
-  for group in $(id -nG "$game" | tr ' ' '\n'); do case "$group" in sudo|wheel|docker|lxd|incus-admin) fail 'The game-service account has privileged group membership.';; esac; done
-  if command -v sudo >/dev/null; then
-    command -v visudo >/dev/null || fail 'sudo is present but visudo is missing; cannot validate the game-service account policy.'
-    [[ ! -L /etc/sudoers.d/zz-bifrost-games-deny ]] || fail 'Unsafe game sudo policy.'
-    printf 'bifrost-games ALL=(ALL:ALL) !ALL\n' > /etc/sudoers.d/zz-bifrost-games-deny
-    chmod 0440 /etc/sudoers.d/zz-bifrost-games-deny
-    visudo -c >/dev/null || fail 'Invalid game-account sudo policy.'
-    if LC_ALL=C sudo -l -U "$game" 2>&1 | awk '/^[[:space:]]*\(/ {sub(/^[[:space:]]*\([^)]*\)[[:space:]]*/, ""); if ($0 != "!ALL") grant=1} END {exit !grant}'; then fail 'Another sudo policy grants the game account commands.'; fi
+  config="$game_home/.config/bifrost-host-agent/host-agent.json"
+  as_game=(runuser -u "$game" -- env -i HOME="$game_home" USER="$game" PATH=/usr/bin:/bin XDG_RUNTIME_DIR="/run/user/$game_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$game_uid/bus")
+  if [[ ${BIFROST_PREJOIN_UPGRADE:-0} == 1 && ( -e "$config" || -L "$config" ) ]]; then
+    "${as_game[@]}" test -f "$config" && "${as_game[@]}" test ! -L "$config" || fail 'The enrolled local Host configuration requires operator review.'
+    enrolled=true
   fi
-  chmod 0700 "$game_home"
-  for existing_state in "$game_home/.config/bifrost-host-agent/host-agent.json" "$game_home/.local/state/bifrost-host-agent/instance-join.json" "$game_home/.local/state/bifrost-host-agent/host.token" "$game_home/.local/state/bifrost-host-agent/job-ledger.json"; do
-    [[ ! -e "$existing_state" && ! -L "$existing_state" ]] || fail 'An existing game Host requires recovery or handover; it will not be overwritten.'
-  done
-  grep -q "^$game:" /etc/subuid && grep -q "^$game:" /etc/subgid || fail 'The game account requires subordinate UID/GID ranges for rootless Podman.'
-  run_task 'Install local game Host prerequisites' env DEBIAN_FRONTEND=noninteractive apt-get -q install -y podman slirp4netns fuse-overlayfs xz-utils
-  loginctl enable-linger "$game"
-  systemctl start "user@$game_uid.service"
+  for group in $(id -nG "$game" | tr ' ' '\n'); do case "$group" in sudo|wheel|docker|lxd|incus-admin) fail 'The game-service account has privileged group membership.';; esac; done
+  if [[ $enrolled == false ]]; then
+    if command -v sudo >/dev/null; then
+      command -v visudo >/dev/null || fail 'sudo is present but visudo is missing; cannot validate the game-service account policy.'
+      [[ ! -L /etc/sudoers.d/zz-bifrost-games-deny ]] || fail 'Unsafe game sudo policy.'
+      printf 'bifrost-games ALL=(ALL:ALL) !ALL\n' > /etc/sudoers.d/zz-bifrost-games-deny
+      chmod 0440 /etc/sudoers.d/zz-bifrost-games-deny
+      visudo -c >/dev/null || fail 'Invalid game-account sudo policy.'
+      if LC_ALL=C sudo -l -U "$game" 2>&1 | awk '/^[[:space:]]*\(/ {sub(/^[[:space:]]*\([^)]*\)[[:space:]]*/, ""); if ($0 != "!ALL") grant=1} END {exit !grant}'; then fail 'Another sudo policy grants the game account commands.'; fi
+    fi
+    chmod 0700 "$game_home"
+    for existing_state in "$game_home/.config/bifrost-host-agent/host-agent.json" "$game_home/.local/state/bifrost-host-agent/instance-join.json" "$game_home/.local/state/bifrost-host-agent/host.token" "$game_home/.local/state/bifrost-host-agent/job-ledger.json"; do
+      [[ ! -e "$existing_state" && ! -L "$existing_state" ]] || fail 'An existing game Host requires recovery or handover; it will not be overwritten.'
+    done
+    grep -q "^$game:" /etc/subuid && grep -q "^$game:" /etc/subgid || fail 'The game account requires subordinate UID/GID ranges for rootless Podman.'
+    run_task 'Install local game Host prerequisites' env DEBIAN_FRONTEND=noninteractive apt-get -q install -y podman slirp4netns fuse-overlayfs xz-utils
+    loginctl enable-linger "$game"
+    systemctl start "user@$game_uid.service"
+  fi
   [[ -S "/run/user/$game_uid/bus" ]] || fail 'Game-account user session failed to start.'
   node_root=/opt/bifrost-node-v24.22.3
   stage=$(mktemp -d /tmp/bifrost-auto-host.XXXXXX)
   chmod 0755 "$stage"
   if [[ ! -e "$node_root" ]]; then
+    [[ $enrolled == false ]] || fail 'The enrolled local Host runtime is missing.'
     fetch 'https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz' "$stage/node.tar.xz"
     (cd "$stage" && printf '%s  node.tar.xz\n' '4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb' | sha256sum --check --status) || fail 'Pinned Node runtime checksum failed.'
     install -d -m 0755 -o root -g root "$node_root"
@@ -405,7 +419,8 @@ with zipfile.ZipFile(archive) as source:
 if not existing:os.rename(root,final)
 AUTO_HOST_ZIP_PY
   [[ -f "$package_root/dist/automatic-instance-setup.js" && -f "$package_root/dist/main.js" ]] || fail 'The matched release does not contain automatic Instance setup.'
-  python3 - "$panel_home/.local/share/bifrost" "$panel_uid" "$game_home" "$game_uid" <<'AUTO_HOST_CONFIG_PY'
+  if [[ $enrolled == false ]]; then
+    python3 - "$panel_home/.local/share/bifrost" "$panel_uid" "$game_home" "$game_uid" <<'AUTO_HOST_CONFIG_PY'
 import pathlib,os,json,secrets,stat,sys,urllib.parse,subprocess
 panel=pathlib.Path(sys.argv[1]);uid=int(sys.argv[2]);game=pathlib.Path(sys.argv[3]);gameuid=int(sys.argv[4])
 def safe(path,owner,limit):
@@ -449,6 +464,7 @@ if old=={'enabled':False}:
     subprocess.run(['/usr/sbin/runuser','-u','bifrost','--','/usr/bin/python3','-c',writer,str(secret),'panel'],input=json.dumps(dict(enabled=True,token=token)),text=True,check=True)
 
 AUTO_HOST_CONFIG_PY
+  fi
   retain_game_unit() {
     runuser -u "$game" -- python3 -c 'import hashlib,os,pathlib,re,stat,sys,tempfile
 p=pathlib.Path(sys.argv[1]);data=sys.stdin.buffer.read(8192)
@@ -509,6 +525,49 @@ UNIT
   # unit. A prepared upgrade changes only the matched package path, preserves
   # the previous unit bytes, and never runs a service as root.
   for unit in bifrost-host-agent.service bifrost-instance-setup.service; do retain_game_unit "$game_home/.config/systemd/user/$unit" check < "$stage/$unit"; done
+  if [[ $enrolled == true ]]; then
+    local unit unit_dir="$game_home/.config/systemd/user" previously_active=false
+    local -a units=(bifrost-host-agent.service bifrost-instance-setup.service)
+    for unit in "${units[@]}"; do
+      [[ $("${as_game[@]}" systemctl --user show "$unit" -p FragmentPath --value) == "$unit_dir/$unit" &&
+         -z $("${as_game[@]}" systemctl --user show "$unit" -p DropInPaths --value) ]] ||
+        fail 'A local Host service override needs operator review before upgrading.'
+    done
+    if "${as_game[@]}" systemctl --user is-active --quiet bifrost-instance-setup.service; then
+      fail 'Wait for the local Host setup service to finish before upgrading the enrolled Agent.'
+    fi
+    "${as_game[@]}" "$node_root/bin/node" "$package_root/dist/preflight-upgrade.js" "$config" ||
+      fail 'Drain and reconcile local Host jobs before upgrading.'
+    for unit in "${units[@]}"; do "${as_game[@]}" cat "$unit_dir/$unit" > "$stage/previous-$unit"; done
+    if "${as_game[@]}" systemctl --user is-active --quiet bifrost-host-agent.service; then previously_active=true; fi
+    "${as_game[@]}" systemctl --user stop bifrost-host-agent.service
+    if ! "${as_game[@]}" "$node_root/bin/node" "$package_root/dist/preflight-upgrade.js" "$config"; then
+      if [[ $previously_active == true ]]; then "${as_game[@]}" systemctl --user start bifrost-host-agent.service; fi
+      fail 'A local Host job started before shutdown. The previous Agent package and profiles were retained.'
+    fi
+    install_enrolled_units() {
+      local unit
+      for unit in "${units[@]}"; do
+        retain_game_unit "$unit_dir/$unit" write < "$stage/$1$unit" || return 1
+      done
+      "${as_game[@]}" systemctl --user daemon-reload || return 1
+      if [[ $previously_active == true ]]; then
+        "${as_game[@]}" systemctl --user start bifrost-host-agent.service || return 1
+        sleep 2
+        "${as_game[@]}" systemctl --user is-active --quiet bifrost-host-agent.service || return 1
+      fi
+    }
+    if ! install_enrolled_units ''; then
+      "${as_game[@]}" systemctl --user stop bifrost-host-agent.service || fail 'Could not stop the candidate Agent. Its original service files were retained.'
+      install_enrolled_units previous- || fail 'Could not restore the previous service automatically. The original service files were retained.'
+      fail 'The new local Agent failed to start. The previous managed services were restored.'
+    fi
+    [[ "$stage" == /tmp/bifrost-auto-host.* && $(stat -c %u "$stage") -eq 0 ]] || fail 'Unsafe preparation staging path.'
+    rm -rf -- "$stage"
+    ui_ok 'Enrolled local Host Agent upgraded. Existing enrollment, game profiles and catalog approvals were preserved.'
+    exec {host_setup_lock}>&-
+    return
+  fi
   if [[ ${BIFROST_PREJOIN_UPGRADE:-0} == 1 ]]; then
     runuser -u "$game" -- env -i HOME="$game_home" USER="$game" PATH=/usr/bin:/bin XDG_RUNTIME_DIR="/run/user/$game_uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$game_uid/bus" systemctl --user stop bifrost-instance-setup.service
     for existing_state in "$game_home/.config/bifrost-host-agent/host-agent.json" "$game_home/.local/state/bifrost-host-agent/instance-join.json" "$game_home/.local/state/bifrost-host-agent/host.token" "$game_home/.local/state/bifrost-host-agent/job-ledger.json"; do
@@ -523,6 +582,7 @@ UNIT
   # Exact checked staging tree only; never remove Host state or game storage.
   [[ "$stage" == /tmp/bifrost-auto-host.* && $(stat -c %u "$stage") -eq 0 ]] || fail 'Unsafe preparation staging path.'
   rm -rf -- "$stage"
+  exec {host_setup_lock}>&-
   ui_ok 'Local Host prepared. Complete licensing, then choose Set up local Host for independent management, or finish your chosen Controller connection.'
 }
 
@@ -711,9 +771,9 @@ if [[ "${1:-}" == --update ]]; then
   rm -f "$update_stage/update.sh" "$update_stage/release-signing-public.pem" "$update_stage/release-manifest.json" "$update_stage/release-manifest.sig" "$update_stage/release-manifest.py"; rmdir "$update_stage"
   exit 0
 fi
-[[ "${1:-}" != --help ]] || { echo 'Use --recover-panel as the existing bifrost account to recover a retained checkpoint. Use --verify-release /absolute/directory to verify every signed local artifact without installing. Set BIFROST_RELEASE_DIRECTORY to that physical local directory for unpublished testing; missing assets fail without network fallback. Docker/vendor prerequisites still need their normal sources. Run bash install.sh to choose Controller, standalone Instance node, or Hybrid. Pass --controller, --instance, or --hybrid; --host installs only an Agent for an existing Controller. Fresh amd64 Instances prepare an isolated Host. After licensing, independent setup authorizes it locally; a Controller join requires that Controller approval. Earlier/manual Installs can use --host --join-instance. --resume-local-host resumes interrupted fresh pre-join preparation as root. Existing Hosts can use --host --upgrade; revoked Hosts can use --host --upgrade --re-enroll.'; exit 0; }
+[[ "${1:-}" != --help ]] || { echo 'Use --recover-panel as the existing bifrost account to recover a retained checkpoint. Use --verify-release /absolute/directory to verify every signed local artifact without installing. Set BIFROST_RELEASE_DIRECTORY to that physical local directory for unpublished testing; missing assets fail without network fallback. Docker/vendor prerequisites still need their normal sources. Run bash install.sh to choose Controller, standalone Instance node, or Hybrid. Pass --controller, --instance, or --hybrid; --host installs only an Agent for an existing Controller. Fresh amd64 Instances prepare an isolated Host. After licensing, independent setup authorizes it locally; a Controller join requires that Controller approval. Earlier/manual Installs can use --host --join-instance. --resume-local-host resumes interrupted fresh preparation as root, and --resume-local-host --upgrade updates that Instance VM’s local Agent. Existing independently installed Hosts can use --host --upgrade; revoked Hosts can use --host --upgrade --re-enroll.'; exit 0; }
 if [[ "${1:-}" == --resume-local-host ]]; then
-  [[ $(id -u) -eq 0 && ( $# -eq 1 || ( $# -eq 2 && "$2" == --upgrade ) ) ]] || fail 'Resume local Host preparation as the VM administrator. Optional --upgrade updates only its prepared pre-join services; this does not reinstall or wipe the panel.'
+  [[ $(id -u) -eq 0 && ( $# -eq 1 || ( $# -eq 2 && "$2" == --upgrade ) ) ]] || fail 'Resume local Host preparation as the VM administrator. Use --upgrade to update the prepared local Agent while preserving its enrollment and games.'
   BIFROST_PREJOIN_UPGRADE=0; [[ ${2:-} != --upgrade ]] || BIFROST_PREJOIN_UPGRADE=1
   [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || fail 'Linux x86_64 is required.'
   prepare_automatic_instance_host
