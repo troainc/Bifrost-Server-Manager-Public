@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.23 - Installation Reservation Recovery (2026-12-20)
+
+Master and the Linux Host Agent check the failed game instance before releasing its reserved resources. Unrelated game profiles stay in place. Activity still requires authenticated inspection evidence, and blueprints show when a Host needs recovery before another installation.
+
 ## v0.1.0-alpha.56.22 - Palworld Install Recovery (2026-12-18)
 
 Updates the controlled-testing recipes for Palworld (27199143), Valheim (27032955), and Stationeers (27493590). Each passed managed settings, restart, and stop checks on an enrolled Ubuntu Host. Host operators can approve a publisher-signed recipe revision using its current and proposed digests. Long downloads get one bounded retry after a transient job-lease renewal failure. The panel advertises managed Valheim and Stationeers settings and pins Linux Host commands to this release. Player join still needs a live client test.
