@@ -1,3 +1,9 @@
+## v0.1.0-alpha.56.22 - Palworld Install Recovery (2026-12-18)
+
+Updates the controlled-testing recipes for Palworld (27199143), Valheim (27032955), and Stationeers (27493590). Each passed managed settings, restart, and stop checks on an enrolled Ubuntu Host. Host operators can approve a publisher-signed recipe revision using its current and proposed digests. Long downloads get one bounded retry after a transient job-lease renewal failure. The panel advertises managed Valheim and Stationeers settings and pins Linux Host commands to this release. Player join still needs a live client test.
+
+The enrolled Ubuntu rehearsal retained the Instance and Host identities, administrator MFA, the existing server profile, and the backup key. Counter-Strike: Source restored its configuration byte-for-byte from an encrypted backup under the candidate Agent. The three production Publisher signatures match the existing Publisher key. Exact signed customer build, update rehearsal and publication are separate release gates.
+
 ## v0.1.0-alpha.56.21 - Recovery and Game Catalog (2026-12-18)
 
 Master shows activity while waiting for an Instance to acknowledge an update, confirmed milestones during application, and a support reference for failed updates. Reviewed Linux game recipes now include Palworld, Valheim and Stationeers on newly approved Hosts. Game restores preserve existing runtime files.
