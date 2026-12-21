@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.25",
-  "buildName": "Active Installations and Archive",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.25 - Active Installations and Archive",
+  "version": "v0.1.0-alpha.56.26",
+  "buildName": "Dependency Security Update",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.26 - Dependency Security Update",
   "status": "candidate"
 }

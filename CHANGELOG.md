@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.26 - Dependency Security Update (2026-12-20)
+
+This testing release updates semver to 6.3.2 for Babel and 7.8.6 for Fastify and Sharp. The panel update introduces no schema migrations, pairing changes or changes to game settings.
+
 ## v0.1.0-alpha.56.25 - Active Installations and Archive (2026-12-20)
 
 Master lists valid licenses in Active installations and moves revoked and deactivated licenses into a separate searchable Archive. Existing license records and check-in history are preserved. The testing bundle version advances for Controller-to-Instance updates.
