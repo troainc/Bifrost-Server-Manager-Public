@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.27 - Game Server Controls (2026-12-22)
+
+Testing release with inventory power controls, interactive game prompts, stopped-server Host port changes on compatible Linux Agents, Discord embed settings and live game telemetry. Game commands depend on the installed adapter. Changing published ports does not adjust firewall rules, router forwarding or game discovery settings.
+
 ## v0.1.0-alpha.56.26 - Dependency Security Update (2026-12-20)
 
 This testing release updates semver to 6.3.2 for Babel and 7.8.6 for Fastify and Sharp. The panel update introduces no schema migrations, pairing changes or changes to game settings.

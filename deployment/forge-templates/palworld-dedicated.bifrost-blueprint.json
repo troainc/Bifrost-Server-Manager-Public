@@ -4,7 +4,7 @@
   "manifest": {
     "schemaVersion": 1,
     "id": "palworld-dedicated",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "displayName": "Palworld · dedicated",
     "architecture": "x64",
     "image": "ghcr.io/troainc/bifrost-survival-native@sha256:b14bd57d6d087abc87669b2b61c632e95a8d0e7c4f590c490cdc8892a5cf65f3",
@@ -52,11 +52,11 @@
     ],
     "download": {
       "gameId": "palworld-dedicated",
-      "gameVersion": "steam-25247047",
+      "gameVersion": "steam-27406539",
       "steam": {
         "appId": 2394010,
         "platform": "linux",
-        "buildId": "25247047",
+        "buildId": "27406539",
         "executable": "/usr/local/bin/bifrost-steamcmd"
       },
       "artifacts": [],

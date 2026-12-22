@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.26",
-  "buildName": "Dependency Security Update",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.26 - Dependency Security Update",
+  "version": "v0.1.0-alpha.56.27",
+  "buildName": "Game Server Controls",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.27 - Game Server Controls",
   "status": "candidate"
 }

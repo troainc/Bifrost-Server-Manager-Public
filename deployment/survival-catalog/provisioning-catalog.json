@@ -3,7 +3,7 @@
     "manifest": {
       "schemaVersion": 1,
       "id": "steam-896660",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "displayName": "Valheim · dedicated",
       "architecture": "x64",
       "image": "ghcr.io/troainc/bifrost-survival-native@sha256:b14bd57d6d087abc87669b2b61c632e95a8d0e7c4f590c490cdc8892a5cf65f3",
@@ -59,11 +59,11 @@
       ],
       "download": {
         "gameId": "steam-896660",
-        "gameVersion": "steam-26870897",
+        "gameVersion": "steam-27032955",
         "steam": {
           "appId": 896660,
           "platform": "linux",
-          "buildId": "26870897",
+          "buildId": "27032955",
           "executable": "/usr/local/bin/bifrost-steamcmd"
         },
         "artifacts": [],
@@ -76,15 +76,15 @@
         "timeoutSeconds": 3600
       }
     },
-    "digest": "sha256:f3be76c667718cca842af0cb19b940887de1c462cdf81bf9ee045e559e96c4f8",
+    "digest": "sha256:3af4b38fc1f6d8d1d236ca98ccd991afcb55e0b94dd3d702eb301f425c5d819f",
     "keyId": "ed25519-sha256:0c0369412260010ab125acf2f77a922a59aefbdb06d83d21b817bcf2ece8abfd",
-    "signature": "8nwntnACvJhVJ3FcRklldczqB2kb-L5JfRiOgbhhSAwL18ACxns30B7Mp8HIdczlwRaq6Mz1e7gLFYbaogcxBg"
+    "signature": "dr359zs6VNbcDHZ52jrlVirc01YiRkgjDQq8WBfZRCInCPXGCxZcUd5HXNPkQl4FYjlPoa_v9NOyrqCKeA2YDw"
   },
   {
     "manifest": {
       "schemaVersion": 1,
       "id": "steam-600760",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "displayName": "Stationeers · dedicated",
       "architecture": "x64",
       "image": "ghcr.io/troainc/bifrost-survival-native@sha256:b14bd57d6d087abc87669b2b61c632e95a8d0e7c4f590c490cdc8892a5cf65f3",
@@ -140,11 +140,11 @@
       ],
       "download": {
         "gameId": "steam-600760",
-        "gameVersion": "steam-26146998",
+        "gameVersion": "steam-27493590",
         "steam": {
           "appId": 600760,
           "platform": "linux",
-          "buildId": "26146998",
+          "buildId": "27493590",
           "executable": "/usr/local/bin/bifrost-steamcmd"
         },
         "artifacts": [],
@@ -163,15 +163,15 @@
         }
       ]
     },
-    "digest": "sha256:dd2a4343dbe3fd9f3e6544b59e27fb3b02010136eb08be50ad3e07dad673918e",
+    "digest": "sha256:e7e08848827bce33e48c128d37958861075adeac9e73ca031873faeb94d10c9b",
     "keyId": "ed25519-sha256:0c0369412260010ab125acf2f77a922a59aefbdb06d83d21b817bcf2ece8abfd",
-    "signature": "0RUeAZ7fURs9TNqeE5IMFvV6yvesfrGch0T-AsaevxUyvgxQRD1msqGcP0fm2jtjn9odH7FutR7NQC1sm0reAA"
+    "signature": "It7uwJsnegsKZm2iWaKbJcUrf6cDhliDnn8Psfv9wj45i0ymFMzrQs5kreSh3VO2BVwGvO1ZHas4jYT-_JGcBQ"
   },
   {
     "manifest": {
       "schemaVersion": 1,
       "id": "palworld-dedicated",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "displayName": "Palworld · dedicated",
       "architecture": "x64",
       "image": "ghcr.io/troainc/bifrost-survival-native@sha256:b14bd57d6d087abc87669b2b61c632e95a8d0e7c4f590c490cdc8892a5cf65f3",
@@ -219,11 +219,11 @@
       ],
       "download": {
         "gameId": "palworld-dedicated",
-        "gameVersion": "steam-25247047",
+        "gameVersion": "steam-27406539",
         "steam": {
           "appId": 2394010,
           "platform": "linux",
-          "buildId": "25247047",
+          "buildId": "27406539",
           "executable": "/usr/local/bin/bifrost-steamcmd"
         },
         "artifacts": [],
@@ -243,8 +243,8 @@
         }
       ]
     },
-    "digest": "sha256:0001666368b7af9453df447deeb0096bce2002389e77315768b19a35574dd015",
+    "digest": "sha256:ed45dffb50736f2bb102d40826ba9edc39b9f9e674a70acf48f648fff8c75924",
     "keyId": "ed25519-sha256:0c0369412260010ab125acf2f77a922a59aefbdb06d83d21b817bcf2ece8abfd",
-    "signature": "y-U9SQd46gsvVCnB9-uuKLPsSSZ8E7Al5AVLGZiJleAcK3U_udYVADdm-NV-IQKo2gKDP-dHMWhIJUC27z_1Cg"
+    "signature": "Fzh0-ZleKmLT7bUMD6xn1MI8sVrVvBUN5lqNc1YN01oLQw7YWfRtrUqc484RO6qT8jscE2Z4ryDKagtqfpQcAw"
   }
 ]

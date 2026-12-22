@@ -4,7 +4,7 @@
   "manifest": {
     "schemaVersion": 1,
     "id": "space-engineers-1-torch",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "displayName": "Space Engineers · Torch",
     "architecture": "x64",
     "image": "ghcr.io/troainc/bifrost-game-torch-wine@sha256:a06a70c4f10c6fab5da4e412637a0d8d017756e3fb09a968982c2699dcc46e49",
@@ -50,12 +50,12 @@
     ],
     "download": {
       "gameId": "space-engineers-1-torch",
-      "gameVersion": "steam-current-torch.build.347",
+      "gameVersion": "steam-current-torch.build.407",
       "artifacts": [
         {
-          "url": "https://build.torchapi.com/job/Torch/job/master/347/artifact/bin/torch-server.zip",
-          "sha256": "b298f781e8d82cef366ad00285643a1684a2c7558418bca4a54e18a6f6fbba31",
-          "sizeBytes": 4705001,
+          "url": "https://build.torchapi.com/job/Torch/job/master/407/artifact/bin/torch-server.zip",
+          "sha256": "cd63495d2075e467921c9ce7b78ec155b764a789dffb0a39e7d50634e0a12518",
+          "sizeBytes": 4826680,
           "path": "torch.zip",
           "format": "zip"
         }
