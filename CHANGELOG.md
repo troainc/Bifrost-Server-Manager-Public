@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.29 - Valheim and Palworld (2026-12-22)
+
+This testing build includes Valheim 1.0.2 and Palworld 1.0.3 with the signed runtime 57 catalog. New Valheim passwords avoid option prefixes that can prevent a restart. Existing installations retain their worlds and runtime pins. Review recipe changes on each Host before use.
+
 ## v0.1.0-alpha.56.28 - Game Placement and Stationeers (2026-12-22)
 
 Server setup now accounts for existing CPU, memory, slot and port reservations before recommending a Host. The updated Stationeers recipe keeps its mod configuration in a dedicated writable file. Existing worlds and server layouts are preserved. New game recipes require matching Host approval.

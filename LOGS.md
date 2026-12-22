@@ -1,3 +1,11 @@
+## v0.1.0-alpha.56.29 - Valheim and Palworld (2026-12-22)
+
+This testing build includes Valheim 1.0.2 and Palworld 1.0.3 with the signed runtime 57 catalog. New Valheim passwords avoid option prefixes that can prevent a restart. Existing installations retain their worlds and runtime pins. Review recipe changes on each Host before use.
+
+## 2026-12-22 - Signed runtime 57 testing add-on
+
+[Runtime 57](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.57) includes Valheim 1.0.2 and Palworld 1.0.3. The Stationeers record and publisher are unchanged. The Alpha 56.28 Linux Host Agent verified both public cold installs and saved worlds after restart in an isolated rootless test. The panel release remains Alpha 56.28. No existing Host approvals or live worlds changed. Player joins remain open.
+
 ## v0.1.0-alpha.56.28 - Game Placement and Stationeers (2026-12-22)
 
 Server setup now accounts for existing CPU, memory, slot and port reservations before recommending a Host. The updated Stationeers recipe keeps its mod configuration in a dedicated writable file. Existing worlds and server layouts are preserved. New game recipes require matching Host approval.

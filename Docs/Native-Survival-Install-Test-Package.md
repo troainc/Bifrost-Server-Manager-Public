@@ -1,3 +1,5 @@
+> **December 22, 2026.** For Alpha 56.28, use the [runtime 57 testing add-on](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.57) for Valheim 1.0.2 and Palworld 1.0.3. Verify the handoff against the trusted publisher and explicitly review both revisions on the Host before adoption. Stationeers remains at 1.0.2. The Test 54 and 55 instructions below are historical. Do not run the older Agent installer on Alpha 56.28.
+
 # Stationeers, Valheim and Palworld install test package
 
 Download **bifrost-native-games.55.1.zip** from the [native game testing release](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.55). This adds three signed Linux recipes and the matched compiled Host Agent candidate. The runtime is downloaded automatically from the immutable public release; SteamCMD downloads the official game files during installation. No game binaries, credentials or worlds are redistributed.

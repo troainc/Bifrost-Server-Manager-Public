@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "controlled-testing",
-  "reviewer": "Stationeers 1.0.2 passed the isolated Linux rehearsal. Valheim and Palworld retain prior signed reviews. Player joins require separate verification.",
-  "reviewedAt": "2026-12-22T09:08:09.016Z",
+  "reviewer": "Valheim 1.0.2 and Palworld 1.0.3 passed clean Linux installation, restart, settings and restored-world checks. Stationeers 1.0.2 is unchanged. Player joins remain separate.",
+  "reviewedAt": "2026-12-22T10:18:15.901Z",
   "verification": {
     "kind": "isolated-linux-artifacts",
     "networkServicesPaid": false
@@ -10,58 +10,58 @@
   "targets": [
     {
       "id": "steam-896660",
-      "manifestDigest": "sha256:3af4b38fc1f6d8d1d236ca98ccd991afcb55e0b94dd3d702eb301f425c5d819f",
-      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:b14bd57d6d087abc87669b2b61c632e95a8d0e7c4f590c490cdc8892a5cf65f3",
-      "imageId": "sha256:14ec895b30f12e93ce51dc2ba404412e4b1e76a3c81c36293f185b973cec91dc",
+      "manifestDigest": "sha256:2ae12caa2e99c66adf58ad9dd89c091606da0df4c2db0341a9ad1fef31f7c05b",
+      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:84f6132e57486bad1afd5281a8fbd9ea85b65a1b2b4bf15203b1cf4e38b6997b",
+      "imageId": "sha256:40633a72b4d14af660d4d5fc21633ed4e99a985b5c2ec6e7d310363a6e767e99",
       "highCriticalFindings": 0,
       "nonRootReadOnlySmoke": true,
       "downloadLayoutVerified": true,
-      "scanDigest": "sha256:d3d7beed5eeaf5c11485938d6bd5eb75ea312d07521d088379e730a86a1d9b57",
-      "smokeDigest": "sha256:92ff6296ee12f2024975b32c0d602af3fdca072f8019685429ff0835505f7fac",
+      "scanDigest": "sha256:d93a36d8d1ecf0c2dfa11241ce93a9433699a15d0ad3b50d6e54479045205271",
+      "smokeDigest": "sha256:9b827b01fd2566bcb82db9d1f2251b817e5ea4073d1b8fa24d6c2fba4d42e2c8",
       "localEvidence": {
-        "archive": {
-          "file": "archive.json",
-          "digest": "sha256:7be039318297ea356d14dd571e6ba7622abd67681a4b061a795236aa4731b562"
-        },
-        "coldImport": {
-          "file": "cold-import.json",
-          "digest": "sha256:26794120c9527aa90097a7fce34b9860e2dcaf9d518fd088f63ea5735444d710"
-        },
         "scan": {
           "file": "scan.json",
-          "digest": "sha256:d3d7beed5eeaf5c11485938d6bd5eb75ea312d07521d088379e730a86a1d9b57"
+          "digest": "sha256:d93a36d8d1ecf0c2dfa11241ce93a9433699a15d0ad3b50d6e54479045205271"
+        },
+        "archive": {
+          "file": "archive.json",
+          "digest": "sha256:e318606b7001744080f90f57d7ca16ddf405331845f6086dafe7ca279c16c5b9"
         },
         "sourceManifest": {
-          "file": "steam-896660.sourceManifest.json",
-          "digest": "sha256:c4717916e9941f1e701d8766107886e10bf24a0deafa7b0a824c9af1fec8f2f0"
+          "file": "valheim-manifest.json",
+          "digest": "sha256:45976769c9ffb830cfa531765c5e879c9508dbfd0260a154258b90ab3ae02d82"
         },
         "sourceResult": {
-          "file": "steam-896660.sourceResult.json",
-          "digest": "sha256:0c57bd6ec90e9799a34d2b1c1572227feaa45fdb6cf1e6d032993045d816d679"
+          "file": "valheim-result.json",
+          "digest": "sha256:c8202f0e926d9d4fc008d07fb75b56720d37e7736b3776ed6b36d7abcc2fcf57"
         },
         "sourceRestart": {
-          "file": "steam-896660.sourceRestart.json",
-          "digest": "sha256:6ab31d00e8d3b4c002454858198970e108fac94af8943864faefa1962b188c42"
+          "file": "valheim-restart.json",
+          "digest": "sha256:158f926e3f160db1ce2ee3522958834a27ebf0798d902412da24ea3e3644d8fc"
         },
         "sourceSettings": {
-          "file": "steam-896660.sourceSettings.json",
-          "digest": "sha256:ebc744cf68bbec242c9cb85c9002d8d475d43cd321c32238b7805ae231682b48"
+          "file": "valheim-settings.json",
+          "digest": "sha256:5bc253cf3ee9506d28de482b17f60619ff29ea1349c6fc20028c40f8dbff85c0"
         },
         "sourceStop": {
-          "file": "steam-896660.sourceStop.json",
-          "digest": "sha256:3261da80bdcb2fd22a0d363e88ab77768aebbf453badfcf55e5ddd24eb3a91bf"
+          "file": "valheim-stop.json",
+          "digest": "sha256:4e5af433f8fcac8574b2e290930b04edb091f7feae7f4c9c7bcb1d2799a6cdf4"
         },
         "sourceConfinement": {
-          "file": "steam-896660.confinement.json",
-          "digest": "sha256:852a04e97515b64097a9a351c68dde299c489f2e39c2071d4760e0342fed24a3"
+          "file": "valheim-confinement.json",
+          "digest": "sha256:c40910e63ee1f13c1fe84b8907585e56df3b657975ede8284b912f7a25bc5ba2"
         },
         "smoke": {
-          "file": "steam-896660.smoke.json",
-          "digest": "sha256:92ff6296ee12f2024975b32c0d602af3fdca072f8019685429ff0835505f7fac"
+          "file": "valheim-smoke.json",
+          "digest": "sha256:9b827b01fd2566bcb82db9d1f2251b817e5ea4073d1b8fa24d6c2fba4d42e2c8"
         },
         "layout": {
-          "file": "steam-896660.layout.json",
-          "digest": "sha256:c6b1165c321332268ac6785f85623dfdecb07a751924e7636ce2a85694facc7d"
+          "file": "valheim-layout.json",
+          "digest": "sha256:c1b4ef8dab98bd5418ef75b2612cc9d7287819bfd2c24cdcf730ce325dc05226"
+        },
+        "coldImport": {
+          "file": "valheim-cold-import.json",
+          "digest": "sha256:6499bb27940dff1ebbd03c870942946793b38edae3fcf4ffea9e9db882ae6c1f"
         }
       }
     },
@@ -124,58 +124,58 @@
     },
     {
       "id": "palworld-dedicated",
-      "manifestDigest": "sha256:ed45dffb50736f2bb102d40826ba9edc39b9f9e674a70acf48f648fff8c75924",
-      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:b14bd57d6d087abc87669b2b61c632e95a8d0e7c4f590c490cdc8892a5cf65f3",
-      "imageId": "sha256:14ec895b30f12e93ce51dc2ba404412e4b1e76a3c81c36293f185b973cec91dc",
+      "manifestDigest": "sha256:421bf4b602dcfe7a814b6f9e08991d9942fdc8e8e407b8ab0c70c50d8b93757f",
+      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:84f6132e57486bad1afd5281a8fbd9ea85b65a1b2b4bf15203b1cf4e38b6997b",
+      "imageId": "sha256:40633a72b4d14af660d4d5fc21633ed4e99a985b5c2ec6e7d310363a6e767e99",
       "highCriticalFindings": 0,
       "nonRootReadOnlySmoke": true,
       "downloadLayoutVerified": true,
-      "scanDigest": "sha256:d3d7beed5eeaf5c11485938d6bd5eb75ea312d07521d088379e730a86a1d9b57",
-      "smokeDigest": "sha256:cee8d7adcab991c9f06ac0893fe77b53fbb585ede45736a5be2167240d30be77",
+      "scanDigest": "sha256:d93a36d8d1ecf0c2dfa11241ce93a9433699a15d0ad3b50d6e54479045205271",
+      "smokeDigest": "sha256:aafc1cbaf1163b7f5ab1ce907c11bf4770a21b04c337610f4ee00c0cd8bedabf",
       "localEvidence": {
-        "archive": {
-          "file": "archive.json",
-          "digest": "sha256:7be039318297ea356d14dd571e6ba7622abd67681a4b061a795236aa4731b562"
-        },
-        "coldImport": {
-          "file": "cold-import.json",
-          "digest": "sha256:26794120c9527aa90097a7fce34b9860e2dcaf9d518fd088f63ea5735444d710"
-        },
         "scan": {
           "file": "scan.json",
-          "digest": "sha256:d3d7beed5eeaf5c11485938d6bd5eb75ea312d07521d088379e730a86a1d9b57"
+          "digest": "sha256:d93a36d8d1ecf0c2dfa11241ce93a9433699a15d0ad3b50d6e54479045205271"
+        },
+        "archive": {
+          "file": "archive.json",
+          "digest": "sha256:e318606b7001744080f90f57d7ca16ddf405331845f6086dafe7ca279c16c5b9"
         },
         "sourceManifest": {
-          "file": "pal.json",
-          "digest": "sha256:83692f3d6d14d9c73f136a8f59d08f627ca5ea9369e71f1d4b813bab4a4a82dd"
+          "file": "palworld-manifest.json",
+          "digest": "sha256:4732e50284cdc5d505bf5b9560420dc53ea6850346c743cf56fa1de81a7397a3"
         },
         "sourceResult": {
-          "file": "result.json",
-          "digest": "sha256:b8557b6153785584b706e9f9d5f1912abe45c95193a231de91b8c04640487048"
+          "file": "palworld-result.json",
+          "digest": "sha256:c63f5add8b4025ebd400ac4637ff12bbb682a5eee89ac1a20a37df0efc13516d"
         },
         "sourceRestart": {
-          "file": "restart.json",
-          "digest": "sha256:6499e29c629ce53586fa1f266dbc96dd5f6a6ca17778bf155c0a4849f26c05e2"
+          "file": "palworld-restart.json",
+          "digest": "sha256:014e933a1e8714b829346fccc21a76b972c2aa989820f0f09960ef025ad23a66"
         },
         "sourceSettings": {
-          "file": "settings.json",
-          "digest": "sha256:f3dda559fc2fd78c7fd071f53fb679eb376cdda88769896f6f693935fecc355c"
+          "file": "palworld-settings.json",
+          "digest": "sha256:4f74580961c75980a4914d4760b5a2e02fba6011f8e1b1def39fbbc858b59001"
         },
         "sourceStop": {
-          "file": "stop.json",
-          "digest": "sha256:d21e050aa1ff21a6825fb8eaa5252938bed3bd1bc1e956fabd17d8c0db966969"
+          "file": "palworld-stop.json",
+          "digest": "sha256:a439ca37b9929ad41a56e2846f8beee426a8b01b5b2befd4f5e591986e5d319f"
         },
         "sourceConfinement": {
-          "file": "confinement.json",
-          "digest": "sha256:54534211beae9cb2605e08fa12e0b38c50992cafe4b221614be102a724669553"
+          "file": "palworld-confinement.json",
+          "digest": "sha256:27888a6aa5988ac32c70c95f55fc73c37d1bc965f2dc2f8886e9962ea435ffba"
         },
         "smoke": {
-          "file": "smoke.json",
-          "digest": "sha256:cee8d7adcab991c9f06ac0893fe77b53fbb585ede45736a5be2167240d30be77"
+          "file": "palworld-smoke.json",
+          "digest": "sha256:aafc1cbaf1163b7f5ab1ce907c11bf4770a21b04c337610f4ee00c0cd8bedabf"
         },
         "layout": {
-          "file": "layout.json",
-          "digest": "sha256:0ade73b13e545fa853080e57caf5ee1c05663cf02d49417c2c9ff65df1242dbc"
+          "file": "palworld-layout.json",
+          "digest": "sha256:220bd63e4d9c0f6555a1968ecebe6d51825a7aa433edc25240089ebfff08f7fa"
+        },
+        "coldImport": {
+          "file": "palworld-cold-import.json",
+          "digest": "sha256:6e922b98f236751fba1788024fcca5d3b5fc0d46b6439d7897b82da59681c51f"
         }
       }
     }
