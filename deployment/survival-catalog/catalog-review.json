@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "controlled-testing",
-  "reviewer": "Bifrost disposable supported Linux Host rehearsal. Player join and beta intake require separate owner acceptance.",
-  "reviewedAt": "2026-12-22T03:39:27.301Z",
+  "reviewer": "Stationeers 1.0.2 passed the isolated Linux rehearsal. Valheim and Palworld retain prior signed reviews. Player joins require separate verification.",
+  "reviewedAt": "2026-12-22T09:08:09.016Z",
   "verification": {
     "kind": "isolated-linux-artifacts",
     "networkServicesPaid": false
@@ -67,58 +67,58 @@
     },
     {
       "id": "steam-600760",
-      "manifestDigest": "sha256:e7e08848827bce33e48c128d37958861075adeac9e73ca031873faeb94d10c9b",
-      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:b14bd57d6d087abc87669b2b61c632e95a8d0e7c4f590c490cdc8892a5cf65f3",
-      "imageId": "sha256:14ec895b30f12e93ce51dc2ba404412e4b1e76a3c81c36293f185b973cec91dc",
+      "manifestDigest": "sha256:4fb5df241f378570efb5d3954ec336cd57f668ef7194d190ae4e5893916946d9",
+      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:dd765e56236691088b01014d1cdff4ac20c1d16ce0db3bed1f2b3ec0fe99b25b",
+      "imageId": "sha256:ceaf8a7f1f5b99815289208467415ec65e3da9c4b412953abe133ebc135606b7",
       "highCriticalFindings": 0,
       "nonRootReadOnlySmoke": true,
       "downloadLayoutVerified": true,
-      "scanDigest": "sha256:d3d7beed5eeaf5c11485938d6bd5eb75ea312d07521d088379e730a86a1d9b57",
-      "smokeDigest": "sha256:b590f374c688a9e2a16f8edd3709da98526cd14795ea627a372310da6991d2f2",
+      "scanDigest": "sha256:54b0460c1d08512fd707f9c3707d452cfc9fce221e7203e54989c4c7c3f69ef8",
+      "smokeDigest": "sha256:117be1ca6f9786fe335725ba9fa54a631522ec4f67c844b40b0838d0c30131b9",
       "localEvidence": {
+        "scan": {
+          "file": "scan.json",
+          "digest": "sha256:54b0460c1d08512fd707f9c3707d452cfc9fce221e7203e54989c4c7c3f69ef8"
+        },
         "archive": {
           "file": "archive.json",
-          "digest": "sha256:7be039318297ea356d14dd571e6ba7622abd67681a4b061a795236aa4731b562"
+          "digest": "sha256:e568445665bfae3337b00da57758e19f3fbbd2bf577ceb8861e0ae9e5ce91110"
+        },
+        "sourceManifest": {
+          "file": "station.json",
+          "digest": "sha256:2d4044b5564a3d0b6c12f63fd9c10b3c0d2d7d5c0c745ec36b74781b5abf73c5"
+        },
+        "sourceResult": {
+          "file": "result.json",
+          "digest": "sha256:69c979e61f2ba29c87d4964f460e8fe4e10889b8b7dcce7fba9efcf1be74d28b"
+        },
+        "sourceRestart": {
+          "file": "restart.json",
+          "digest": "sha256:5bbd9cddcaf8ef8060fe66accc67498b9ca677a6815354acd1a550606cd11bb1"
+        },
+        "sourceSettings": {
+          "file": "settings.json",
+          "digest": "sha256:a45d59c5a914ca3a812851162fe9f185f216e397981d84b25982315ac6680a0f"
+        },
+        "sourceStop": {
+          "file": "stop.json",
+          "digest": "sha256:4e5af433f8fcac8574b2e290930b04edb091f7feae7f4c9c7bcb1d2799a6cdf4"
+        },
+        "sourceConfinement": {
+          "file": "confinement.json",
+          "digest": "sha256:e3b2f561d61cb0f61b53b0663e739017c17760d8e1c544816c03a0e9f9d38c0c"
+        },
+        "smoke": {
+          "file": "smoke.json",
+          "digest": "sha256:117be1ca6f9786fe335725ba9fa54a631522ec4f67c844b40b0838d0c30131b9"
+        },
+        "layout": {
+          "file": "layout.json",
+          "digest": "sha256:3919f4a631b4c96ecad7d80d01aa4f90b78f4dc70d3c39505b8e8c5a138ff166"
         },
         "coldImport": {
           "file": "cold-import.json",
-          "digest": "sha256:26794120c9527aa90097a7fce34b9860e2dcaf9d518fd088f63ea5735444d710"
-        },
-        "scan": {
-          "file": "scan.json",
-          "digest": "sha256:d3d7beed5eeaf5c11485938d6bd5eb75ea312d07521d088379e730a86a1d9b57"
-        },
-        "sourceManifest": {
-          "file": "steam-600760.sourceManifest.json",
-          "digest": "sha256:182291f97705b51e41565e1ba981fd48f65e4f35ab1a10b4fe21b001bcc6b03d"
-        },
-        "sourceResult": {
-          "file": "steam-600760.sourceResult.json",
-          "digest": "sha256:04dc2028f950405708492cd7bc068c2c6f97bcbb5ccfcf6c5d387b3ee33c275d"
-        },
-        "sourceRestart": {
-          "file": "steam-600760.sourceRestart.json",
-          "digest": "sha256:6ab31d00e8d3b4c002454858198970e108fac94af8943864faefa1962b188c42"
-        },
-        "sourceSettings": {
-          "file": "steam-600760.sourceSettings.json",
-          "digest": "sha256:ebc744cf68bbec242c9cb85c9002d8d475d43cd321c32238b7805ae231682b48"
-        },
-        "sourceStop": {
-          "file": "steam-600760.sourceStop.json",
-          "digest": "sha256:3261da80bdcb2fd22a0d363e88ab77768aebbf453badfcf55e5ddd24eb3a91bf"
-        },
-        "sourceConfinement": {
-          "file": "steam-600760.confinement.json",
-          "digest": "sha256:852a04e97515b64097a9a351c68dde299c489f2e39c2071d4760e0342fed24a3"
-        },
-        "smoke": {
-          "file": "steam-600760.smoke.json",
-          "digest": "sha256:b590f374c688a9e2a16f8edd3709da98526cd14795ea627a372310da6991d2f2"
-        },
-        "layout": {
-          "file": "steam-600760.layout.json",
-          "digest": "sha256:b624cb3cba8a2fe67509db8847e5f1156eebcf22fae556898dabfaf9082de7f1"
+          "digest": "sha256:7a5579f6bcf6e919357d6b4b29d3ebad58fac065945849a7c400d1d12eaddba1"
         }
       }
     },

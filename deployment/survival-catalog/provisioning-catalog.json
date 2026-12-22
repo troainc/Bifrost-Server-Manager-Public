@@ -84,16 +84,16 @@
     "manifest": {
       "schemaVersion": 1,
       "id": "steam-600760",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "displayName": "Stationeers · dedicated",
       "architecture": "x64",
-      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:b14bd57d6d087abc87669b2b61c632e95a8d0e7c4f590c490cdc8892a5cf65f3",
-      "imageId": "sha256:14ec895b30f12e93ce51dc2ba404412e4b1e76a3c81c36293f185b973cec91dc",
+      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:dd765e56236691088b01014d1cdff4ac20c1d16ce0db3bed1f2b3ec0fe99b25b",
+      "imageId": "sha256:ceaf8a7f1f5b99815289208467415ec65e3da9c4b412953abe133ebc135606b7",
       "imageArchive": {
-        "url": "https://github.com/troainc/Bifrost-Server-Manager-Public/releases/download/v0.1.0-runtime.55/bifrost-runtime-survival-native-380f226ad53f.oci.tar",
-        "sha256": "380f226ad53f0a0d1d3f4f8b8e131f4e9dbee7df9f4ef5f15255265b65b43924",
-        "sizeBytes": 143081984,
-        "unpackedBytes": 572586200
+        "url": "https://github.com/troainc/Bifrost-Server-Manager-Public/releases/download/v0.1.0-runtime.56/bifrost-runtime-stationeers-native-9123a9bb1a02.oci.tar",
+        "sha256": "9123a9bb1a029bdb8157cb3eb582192769b8580055eb2910a8767886410f41d0",
+        "sizeBytes": 152487936,
+        "unpackedBytes": 508674048
       },
       "executable": "/usr/local/bin/bifrost-survival-server",
       "args": [
@@ -121,7 +121,7 @@
       ],
       "minimumMemoryBytes": 12884901888,
       "maximumMemoryBytes": 68719476736,
-      "minimumDiskBytes": 22190504664,
+      "minimumDiskBytes": 22135998464,
       "maximumNanoCpus": 16000000000,
       "readiness": {
         "mode": "log",
@@ -136,6 +136,10 @@
         {
           "path": "stationeers/server.json",
           "content": "{\n  \"ServerName\": \"Bifrost Stationeers\",\n  \"ServerPassword\": \"\",\n  \"ServerMaxPlayers\": 10,\n  \"ServerVisible\": true,\n  \"StationName\": \"BifrostStation\",\n  \"WorldType\": \"Mars2\",\n  \"Difficulty\": \"Normal\",\n  \"StartCondition\": \"DefaultStart\",\n  \"AutoSave\": true,\n  \"SaveInterval\": 300,\n  \"MaxAutoSaves\": 5,\n  \"AutoPauseServer\": true\n}\n"
+        },
+        {
+          "path": "stationeers-modconfig.cfg",
+          "content": "<ModConfig />\n"
         }
       ],
       "download": {
@@ -160,12 +164,17 @@
           "path": "stationeers-worlds",
           "destination": "/bifrost/server/rocketstation_DedicatedServer_Data/StreamingAssets/Worlds",
           "seed": "move"
+        },
+        {
+          "path": "stationeers-modconfig.cfg",
+          "destination": "/bifrost/server/modconfig.xml",
+          "kind": "file"
         }
       ]
     },
-    "digest": "sha256:e7e08848827bce33e48c128d37958861075adeac9e73ca031873faeb94d10c9b",
+    "digest": "sha256:4fb5df241f378570efb5d3954ec336cd57f668ef7194d190ae4e5893916946d9",
     "keyId": "ed25519-sha256:0c0369412260010ab125acf2f77a922a59aefbdb06d83d21b817bcf2ece8abfd",
-    "signature": "It7uwJsnegsKZm2iWaKbJcUrf6cDhliDnn8Psfv9wj45i0ymFMzrQs5kreSh3VO2BVwGvO1ZHas4jYT-_JGcBQ"
+    "signature": "WncpO2To0Dcd5Jy-eV1xMN6Z_EFhiHrwlclhQ-Oh2FrFL1NgycShpwBYwIr5E6HrDYMjQZmn8RKRKvc0B5aOCw"
   },
   {
     "manifest": {

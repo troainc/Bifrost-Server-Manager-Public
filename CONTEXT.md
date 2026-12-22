@@ -1,3 +1,7 @@
+## v0.1.0-alpha.56.28 - Game Placement and Stationeers (2026-12-22)
+
+Server setup now accounts for existing CPU, memory, slot and port reservations before recommending a Host. The updated Stationeers recipe keeps its mod configuration in a dedicated writable file. Existing worlds and server layouts are preserved. New game recipes require matching Host approval.
+
 ## v0.1.0-alpha.56.27 - Game Server Controls (2026-12-22)
 
 Testing release with inventory power controls, interactive game prompts, stopped-server Host port changes on compatible Linux Agents, Discord embed settings and live game telemetry. Game commands depend on the installed adapter. Changing published ports does not adjust firewall rules, router forwarding or game discovery settings.
