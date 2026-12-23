@@ -30,7 +30,24 @@ Forge is where Bifrost publishers build game recipes, record tests, sign release
 
 ### Bifrost Gates · Experimental Space Engineers workspace
 
-The opt-in Gates preview provides tools for planning connected Space Engineers worlds. Operators can map sectors and routes, review overlapping boundaries, and design layouts in the 3D World Studio. Building playable saves requires a compatible construction worker. Live travel between separate servers and the seamless handoff of players, inventories, and grids remain in development and are outside the current customer testing scope.
+Gates is Bifrost's browser-based workspace for planning a network of Space Engineers servers. The Command Map shows which servers own each sector, how travel routes connect them, and where sector boundaries overlap. Operators can review their map and server assignments in the same panel they use to manage their fleet.
+
+#### World Designer Studio · What you can do today
+
+- **Start with a new layout or inspect an existing world.** Import supported Space Engineers save data, including SBC files, to see the world's layout and plan how to divide it across servers.
+- **Edit the system in 3D.** Move and resize planets, moons, asteroid rings, and belts. Enter exact coordinates and dimensions, inspect distances as you make changes, and use Undo to revise the layout.
+- **Review and save the plan.** Check object overlaps in Studio and sector conflicts in the Command Map. Save or export the design for another editing session.
+- **Build a playable save with a compatible worker.** A prepared Torch construction worker can write game-native voxel data. Local Windows Torch tests generated a moon, an asteroid ring, and a tilted belt, then reopened the save and verified the asteroid data. Linux construction and general worker availability remain in development.
+
+#### Bifrost Gates and Nexus V3
+
+| | Bifrost Gates | Nexus V3 |
+| --- | --- | --- |
+| Administration | Browser workspace built into Bifrost Server Manager | Separate Nexus Controller for a network of Torch servers |
+| World preparation | Integrated 3D world authoring, save import, and sector and route planning | Cluster and sector configuration, including import from an existing world save |
+| Live gameplay | Local prototypes have transferred a player, inventory, and a grid using a reconnect. Continuous movement during the handoff remains in development. | Supports live travel and synchronizes shared game data such as factions, identities, and economy across servers. |
+
+The public Gates preview focuses on world design and network planning. Seamless player and grid handoffs between separate servers, broader shared player data, and production travel validation are still being built.
 
 ## Current scope
 
