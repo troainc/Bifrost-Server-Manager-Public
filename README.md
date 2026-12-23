@@ -1,36 +1,20 @@
 # Bifrost Server Manager
 
-Bifrost Server Manager is a self-hosted web application from The Realms of Asgard (TROA) for installing, operating, and maintaining dedicated game servers. Administrators use one browser interface to manage enrolled Hosts, install supported games, work with server files, and track jobs and backups.
+Bifrost Server Manager is a self-hosted web panel for dedicated game servers, built by The Realms of Asgard (TROA). Install games, manage servers, and handle day-to-day operations from your browser. Run the panel and games on one machine or manage multiple Linux game Hosts from a single Controller.
 
-[Installation guide](Docs/Standalone-Installation.md) · [Download Alpha 56.29](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.29) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
+## What you can do
 
-## How Bifrost is deployed
+- **Set up a game server.** Pick a game Blueprint, choose a Host, and configure ports and resources before installing. Supported Steam games download their dedicated-server files through SteamCMD.
+- **Manage running servers.** Start, stop, or restart a server, follow its console, and check CPU and memory usage. Available game controls vary by Blueprint.
+- **Work with server files and backups.** Upload files, edit supported configuration, and manage backups from the panel.
+- **Share access with your team.** Create operator accounts and assign permissions for the tasks they manage.
 
-| Component | Responsibility |
-| --- | --- |
-| **Controller** | Runs the web panel, manages accounts and permissions, and coordinates jobs across approved Hosts |
-| **Host Agent** | Runs on the machine that hosts games and applies the Controller's authorized jobs within local policy |
-| **Blueprint** | Defines the game version, runtime, persistent files, ports, and actions for a reviewed installation |
+## Getting started
 
-A standalone Instance can host the panel and games on one machine. A Controller can also manage separate enrolled Linux Hosts. This repository is the public distribution for installers, deployment templates, and operator documentation. Bifrost application source and the TROA licensing service are maintained separately.
+The current release, **v0.1.0-alpha.56.29 - Valheim and Palworld**, is a testing prerelease for Debian and Ubuntu on x86-64.
 
-## Get started
+1. Download the installer and verify its checksum using the release instructions.
+2. Open the panel, create the first administrator account, and approve the Host that will run your games.
+3. Choose a compatible Blueprint, review its requirements, and install. Once the server is ready, connect from your game client to check that players can join.
 
-1. Review the [supported platforms and game scope](Docs/Supported-Release-Scope.md).
-2. Follow the [standalone installation guide](Docs/Standalone-Installation.md) for Debian or Ubuntu on x86-64 and verify the installer against the published release checksum.
-3. Create the administrator account, configure MFA, and approve the machine that will run games.
-4. Choose a compatible Host and signed Blueprint in the panel. Review the game-specific requirements and verify a player connection after startup.
-
-For an existing installation, follow the [in-place update and recovery guide](Docs/Recovery-and-Key-Rotation.md). Panel, Host Agent, and game updates have separate procedures.
-
-## Release status
-
-The published customer prerelease is **v0.1.0-alpha.56.29 - Valheim and Palworld**. It is intended for controlled testing. Game compatibility depends on the exact Blueprint, runtime, and Host configuration. The [runtime 57 add-on](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.57) covers Valheim and Palworld. Stationeers and Space Engineers have [separate preparation requirements](docs/README.md#game-specific-guides).
-
-## Third-party services
-
-For reviewed Steam games, SteamCMD retrieves dedicated-server content through Steam. The optional Workshop lookup queries public item metadata for an item selected by an operator. Game downloads and content changes follow the applicable publisher requirements and the Host's approved Blueprint. See the [integration overview](Docs/INTEGRATIONS.md) for request scope and operator controls.
-
-## Support and security
-
-Report installation or documentation issues with the Bifrost version, operating system, game or Blueprint, and the exact error. Remove credentials, license keys, and personal data from logs before sharing. Report security issues privately through [GitHub Security Advisories](https://github.com/troainc/Bifrost-Server-Manager-Public/security/advisories/new) when available. [Public issue tracker](https://github.com/troainc/Bifrost-Server-Manager-Public/issues)
+[Download the current testing release](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.29)
