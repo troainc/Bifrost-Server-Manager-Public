@@ -61,6 +61,26 @@ Gates is Bifrost's browser-based workspace for planning a network of Space Engin
 
 The public Gates preview focuses on world design and network planning. Seamless player and grid handoffs between separate servers, broader shared player data, and production travel validation are still being built.
 
+## System requirements
+
+The current Linux installer targets **Debian and Ubuntu on x86-64 (AMD64)** with systemd. You can run the Controller and game Host together or place them on separate machines.
+
+| Role | Requirements |
+| --- | --- |
+| **Controller** | Rootless Docker with the Docker Compose plugin, persistent storage for PostgreSQL and recovery checkpoints, and a browser-accessible HTTPS endpoint. The bundled setup uses TCP 8443 by default. |
+| **Linux game Host** | Rootless Podman, a dedicated non-root service account with subordinate UID and GID ranges, a working systemd user session, and Node.js 24.22.3 or later in the 24.x line. The Host must be able to reach its Controller over HTTPS. |
+| **Standalone installation** | Both sets of requirements on one machine. Plan separate capacity for the panel, container images, and the games you intend to run. |
+
+For a **small Controller-only VM**, start with **4 vCPUs, 8 GiB RAM, and 40 GiB of free persistent storage** as a sizing recommendation. Game Hosts need resources based on the selected Blueprint, player count, mods, and worlds. The panel shows the proposed resource reservations and game ports during setup.
+
+| Example Blueprint | Game CPU | Game RAM | Install disk estimate |
+| --- | ---: | ---: | ---: |
+| Valheim | 2 cores | 4 GiB | 13 GiB |
+| Stationeers | 4 cores | 12 GiB | 21 GiB |
+| Palworld | 4 cores | 16 GiB | 41 GiB |
+
+Disk estimates are rounded up from the recipe values. Allow extra space for cached images, world growth, and backups. Hosts need outbound access to the relevant download providers. Players connect through the selected game and query ports on the Host, using the protocol defined by the Blueprint.
+
 ## Current scope
 
 **v0.1.0-alpha.56.29 - Valheim and Palworld** is a testing prerelease for Debian and Ubuntu on x86-64. Game availability depends on the released Blueprints and the Host setup. Console commands, player information, and performance readings depend on what each game and its integration expose.
