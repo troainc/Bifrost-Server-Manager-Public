@@ -20,6 +20,18 @@ A **Blueprint** describes how to install and run a particular game. It defines t
 
 ## What sets Bifrost apart
 
+### Bifrost compared with AMP and AMP 3
+
+AMP 2 and Bifrost both cover the day-to-day work of hosting a game server, including settings, consoles, files, and backups. CubeCoders' AMP 3 public beta continues that work with improvements to multi-machine management, snapshots, file management, and access control. Bifrost's distinctive workflows are publishing an exact game recipe through Forge, approving that signed revision on each Host, and designing Space Engineers worlds in the same panel that manages the servers.
+
+| Workflow | AMP 2 | AMP 3 public beta | Bifrost |
+| --- | --- | --- | --- |
+| Add or maintain a game recipe | Uses built-in and community templates. Administrators can add their own template repositories. | Uses the AMP template library and supports templates written for AMP 2, with compatibility varying by template. | Authorized publishers can build a recipe in Forge, attach test evidence to its exact revision, sign it, and distribute it to selected subscribers. |
+| Control when an installation recipe reaches a Host | Administrators select a template from the panel's configured sources when creating a server. | Administrators deploy from templates and choose the game's version where the template exposes it. | Catalog delivery and Host approval are separate. An operator can see the proposed recipe revision and approve it for installation. Existing jobs keep the exact recipe they were issued with. |
+| Prepare a Space Engineers world | CubeCoders documents running Torch and importing configuration from a prepared world. | Public beta documentation describes template-driven game installation and configuration. | The experimental World Designer Studio imports supported world data, edits planets and asteroid belts in 3D, and checks spacing and overlaps before a world is built. The Gates Command Map adds sector assignments and route planning alongside the fleet. |
+
+For example, a publisher updating a Valheim recipe can record the install and restart results for that revision, send it to a pilot group, and publish it more widely after review. The receiving Controller verifies the release, and the Host operator decides when to approve the new recipe. Servers already running keep their existing recipe until an operator changes it.
+
 ### Signed Blueprints · Available in the current testing release
 
 Bifrost can verify who published a game recipe and that it matches the signed revision. A Blueprint records the runtime, game files, ports, and setup rules for that revision. The Host still has to approve the recipe before it can install a game. Receiving a catalog update leaves running servers on their existing recipes until an operator takes action.
