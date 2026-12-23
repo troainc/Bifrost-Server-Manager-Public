@@ -6,6 +6,10 @@ Use the [project README](README.md) for current installation instructions and [G
 
 - Reorganized the public README, operator guides, release scope, and historical records. Added an overview of SteamCMD downloads and Workshop lookups.
 
+## v0.1.0-alpha.56.30 - Server Controls and Packages (2026-12-23)
+
+Update the Linux Host Agent for installed-recipe port changes and game input. Operators can choose CPU, memory and a disk planning budget within Host policy. Forge publishers must provide current security evidence every 30 days to keep new installations available. Running games keep their worlds. Valheim Plus requires matching clients. Nexus ZIP uploads are staged for review.
+
 ## v0.1.0-alpha.56.29 - Valheim and Palworld (2026-12-22)
 
 This testing build includes Valheim 1.0.2 and Palworld 1.0.3 with the signed runtime 57 catalog. New Valheim passwords avoid option prefixes that can prevent a restart. Existing installations retain their worlds and runtime pins. Review recipe changes on each Host before use.

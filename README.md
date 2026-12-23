@@ -6,7 +6,7 @@ Bifrost is designed for community owners running a single server and operators m
 
 ## What you can do
 
-- **Install and configure games.** Choose a game Blueprint, review its settings and resource requirements, and select the machine that will run it. For supported Steam games, SteamCMD retrieves the dedicated-server files from Steam.
+- **Install and configure games.** Choose a game Blueprint, review its settings and adjust resource recommendations, and select the machine that will run it. For supported Steam games, SteamCMD retrieves the dedicated-server files from Steam.
 - **Operate servers from the browser.** Start, stop, or restart an instance, follow its console, and check CPU and memory usage. Compatible game integrations can report player counts, FPS, and simulation speed.
 - **Manage files and backups.** Browse server files, upload content, edit supported configuration, and manage backups from the same workspace.
 - **Share administration.** Assign permissions for tasks such as controlling servers or managing files. Review jobs and their results in the activity history.
@@ -40,7 +40,11 @@ Bifrost can verify who published a game recipe and that it matches the signed re
 
 Forge is where Bifrost publishers build game recipes, record tests, sign releases, and send one game or a batch to subscribed installations. A publisher can test a revision with a pilot group before offering it more widely. Customer Controllers receive the signed catalog, and their operators decide what to approve and install. Automation for running those tests and scheduling releases remains in development.
 
-#### Global catalog and monthly maintenance · Planned
+#### Monthly maintenance for Forge releases
+
+Authorized publishers must document security updates for every target at least every 30 days. The earliest deadline in the release applies to the entire batch. A missed deadline pauses new installs until the publisher submits current evidence and publishes a fresh signed revision. Existing servers can keep running.
+
+#### Global catalog · Planned
 
 Once a Forge Blueprint is approved for general release, it will be listed in the global Bifrost catalog. The creator will be responsible for submitting a security update every month. If the Blueprint misses its monthly update deadline, Bifrost will automatically move it to **Holding** and remove it from new installation choices. It will return to the global catalog after a security update is submitted, reviewed, and approved. Existing game instances will keep running on their installed revisions, and Hosts will continue to approve the recipes they install.
 
@@ -87,6 +91,6 @@ Disk estimates are rounded up from the recipe values. Allow extra space for cach
 
 ## Current scope
 
-**v0.1.0-alpha.56.29 - Valheim and Palworld** is a testing prerelease for Debian and Ubuntu on x86-64. Game availability depends on the released Blueprints and the Host setup. Console commands, player information, and performance readings depend on what each game and its integration expose.
+**v0.1.0-alpha.56.30 - Server Controls and Packages** is a testing prerelease for Debian and Ubuntu on x86-64. Game availability depends on the released Blueprints and the Host setup. Console commands, player information, and performance readings depend on what each game and its integration expose.
 
 This repository is the public distribution and documentation repository for Bifrost Server Manager.

@@ -1,6 +1,6 @@
 # Distribution scope and release context
 
-The public repository contains Bifrost installers, deployment templates, release metadata, and operator guides. The current metadata identifies **v0.1.0-alpha.56.29 - Valheim and Palworld**, which is also available as a controlled-testing prerelease.
+The public repository contains Bifrost installers, deployment templates, release metadata, and operator guides. The current metadata identifies **v0.1.0-alpha.56.30 - Server Controls and Packages**, which is also available as a controlled-testing prerelease.
 
 | Record | Purpose |
 | --- | --- |
