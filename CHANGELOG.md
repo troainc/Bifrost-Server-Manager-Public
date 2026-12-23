@@ -8,6 +8,10 @@ Use the [project README](README.md) for current installation instructions and [G
 
 - Reorganized the public README, operator guides, release scope, and historical records. Added an overview of SteamCMD downloads and Workshop lookups.
 
+## v0.1.0-alpha.56.33 - Panel Navigation and Updates (2026-12-23)
+
+A notice now tells you when an open tab needs reloading after a panel update. Reload existing tabs once to activate it. Hosts shows the installed panel and Agent versions separately. Update progress follows the current request. Selecting Integrations, Documentation, License management or Server files again returns to its starting view. Browser history protects unsaved changes in tracked forms. Overview shows the setup actions your account can use. This release keeps existing game recipes, ports and worlds.
+
 ## v0.1.0-alpha.56.32 - Fleet Navigation (2026-12-23)
 
 Selecting Hosts from a Host opens the inventory. Reselecting a nested Settings, Activity, Backups or Automation page returns to its parent. At the top level the sidebar refreshes the current view. The Game servers badge keeps the fleet total when viewing one Host or paging through a larger inventory. This release also improves narrow-screen scrolling, labels and setup links. It does not change game ports, worlds or recipes.
