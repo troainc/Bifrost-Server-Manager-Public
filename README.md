@@ -40,6 +40,10 @@ Bifrost can verify who published a game recipe and that it matches the signed re
 
 Forge is where Bifrost publishers build game recipes, record tests, sign releases, and send one game or a batch to subscribed installations. A publisher can test a revision with a pilot group before offering it more widely. Customer Controllers receive the signed catalog, and their operators decide what to approve and install. Automation for running those tests and scheduling releases remains in development.
 
+#### Global catalog and monthly maintenance · Planned
+
+Once a Forge Blueprint is approved for general release, it will be listed in the global Bifrost catalog. The creator will be responsible for submitting a security update every month. If the Blueprint misses its monthly update deadline, Bifrost will automatically move it to **Holding** and remove it from new installation choices. It will return to the global catalog after a security update is submitted, reviewed, and approved. Existing game instances will keep running on their installed revisions, and Hosts will continue to approve the recipes they install.
+
 ### Bifrost Gates · Experimental Space Engineers workspace
 
 Gates is Bifrost's browser-based workspace for planning a network of Space Engineers servers. The Command Map shows which servers own each sector, how travel routes connect them, and where sector boundaries overlap. Operators can review their map and server assignments in the same panel they use to manage their fleet.
