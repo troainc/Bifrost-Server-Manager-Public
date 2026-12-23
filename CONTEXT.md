@@ -1,5 +1,7 @@
 # Distribution scope and release context
 
+The Hosts list places connection status beside each name and shows panel versions and update progress in a separate shortcut. Open the Host for the full Agent version and heartbeat time. Search and status filters now update the visible totals. CPU, memory and disk readings, game recipes, ports and worlds are unchanged.
+
 A notice now tells you when an open tab needs reloading after a panel update. Reload existing tabs once to activate it. Hosts shows the installed panel and Agent versions separately. Update progress follows the current request. Selecting Integrations, Documentation, License management or Server files again returns to its starting view. Browser history protects unsaved changes in tracked forms. Overview shows the setup actions your account can use. This release keeps existing game recipes, ports and worlds.
 
 Selecting Hosts from a Host opens the inventory. Reselecting a nested Settings, Activity, Backups or Automation page returns to its parent. At the top level the sidebar refreshes the current view. The Game servers badge keeps the fleet total when viewing one Host or paging through a larger inventory. This release also improves narrow-screen scrolling, labels and setup links. It does not change game ports, worlds or recipes.
@@ -8,7 +10,7 @@ The Game console sends native commands through a supported game input channel. C
 
 Bedrock now uses the game's local NetherNet server information when a matching TCP port is published. Supported Linux Minecraft servers can report measured ticks per second. The installer waits for Ubuntu and Debian package locks during automatic security updates.
 
-The public repository contains Bifrost installers, deployment templates, release metadata, and operator guides. The current metadata identifies **v0.1.0-alpha.56.33 - Panel Navigation and Updates**, which is also available as a controlled-testing prerelease.
+The public repository contains Bifrost installers, deployment templates, release metadata, and operator guides. The current metadata identifies **v0.1.0-alpha.56.34 - Host Inventory**, which is also available as a controlled-testing prerelease.
 
 | Record | Purpose |
 | --- | --- |
