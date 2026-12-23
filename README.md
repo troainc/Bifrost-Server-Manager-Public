@@ -1,92 +1,190 @@
 # Bifrost Server Manager
 
-Bifrost Server Manager is a self-hosted web panel for dedicated game servers, built by The Realms of Asgard (TROA). It competes directly with game server managers such as AMP. The goal is to give server owners one place to install games, keep them running, and share day-to-day administration with their team.
+**Self-hosted game server management for Debian and Ubuntu x86-64**
 
-Bifrost is designed for community owners running a single server and operators managing several games across multiple machines. A community can run the panel and its games on one machine, then enroll more machines as it grows. Operators use the same web panel to see where each server runs, who can manage it, and what needs attention.
+Bifrost Server Manager gives gaming communities one web panel to install dedicated servers, protect their worlds, and share administration. Run everything on one machine or connect several Hosts and decide where each game runs.
+
+**[Beta launch](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager)** · [Release status](#release-status) · [Games](#games-and-platforms) · [CurseForge integration](#curseforge-integration) · [Getting started](#getting-started) · [Support](#support-and-feedback)
+
+[The Realms of Asgard (TROA)](https://therealmsofasgard.com/) develops Bifrost and publishes its installers, release packages, and [operator guides](docs/README.md) here. Bifrost requires a free installation license. You provide the machines and any accounts or licenses your games require.
+
+## Release status
+
+**Beta is scheduled for December 25, 2026 at 10 AM Eastern.** Follow the [launch page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager) for beta access and installation updates.
+
+**Controlled testing.** [v0.1.0-alpha.56.29 - Valheim and Palworld](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.29) includes the current testing installer, checksums, and release notes. Separate runtime packages provide game-specific updates.
+
+Already testing Bifrost? Read the [changelog](CHANGELOG.md) and [update guide](Docs/Automatic-Panel-Updates.md) first. Back up any existing world and test that you can restore it before upgrading.
 
 ## What you can do
 
-- **Install and configure games.** Choose a game Blueprint, review its settings and resource requirements, and select the machine that will run it. For supported Steam games, SteamCMD retrieves the dedicated-server files from Steam.
-- **Operate servers from the browser.** Start, stop, or restart an instance, follow its console, and check CPU and memory usage. Compatible game integrations can report player counts, FPS, and simulation speed.
-- **Manage files and backups.** Browse server files, upload content, edit supported configuration, and manage backups from the same workspace.
-- **Share administration.** Assign permissions for tasks such as controlling servers or managing files. Review jobs and their results in the activity history.
-- **Keep your community informed.** Configure Discord notifications per server through a webhook or bot where the integration is available.
+Your community wants to try Palworld this weekend while your Valheim world stays online. Bifrost helps you find a machine with capacity for both games and pick unused ports. You can let moderators restart Palworld while reserving file access and restores for administrators.
 
-## How it works
+- **Set up a game.** Choose a Blueprint, the recipe Bifrost uses to install and run a server. Review settings, resource estimates, and ports before installation.
+- **Run the server.** Start, stop, or restart it from your browser. Follow the console and respond to supported game prompts.
+- **Monitor performance.** Track CPU and memory use alongside player counts, frame rates, or simulation speed where the game reports them.
+- **Protect your worlds.** Browse files, edit supported settings, create backups, verify archives, and restore a saved world.
+- **Schedule routine work.** Run a task once, at regular intervals, or when a machine reports an event.
+- **Share administration.** Assign permissions by task. Open **Activity** to see who requested a change and how the job finished.
+- **Keep players informed.** Send server updates to a Discord channel through a webhook or bot on supported games.
 
-The **Controller** runs the web panel and coordinates work. A **Host Agent** runs on each approved game machine and handles permitted operations on that machine. One Controller can manage several Hosts. In a standalone installation, the Controller and Host run on the same machine.
+## Games and platforms
 
-A **Blueprint** describes how to install and run a particular game. It defines the runtime, ports, settings, and persistent files. When creating an instance, an operator chooses the Blueprint and Host, reviews the proposed configuration, and follows the installation in the panel. A Blueprint also determines which game-specific controls are available after setup.
+Each machine that runs game servers is a **Host**. Open **Blueprints → Ready to install** to see what’s available on your Hosts. The list depends on their approved Blueprints and installed software.
 
-## What sets Bifrost apart
+| Game | What to expect |
+| --- | --- |
+| [Valheim, Palworld, and Stationeers](Docs/Native-Survival-Install-Test-Package.md) | Linux server recipes use SteamCMD to retrieve dedicated server files. Review each game’s settings and ports before installation. |
+| Minecraft | Java and Bedrock require separate server packages. Check your Host for the exact edition, game version, and loader you need. |
+| [Space Engineers with Torch](docs/Torch-Wine-Controlled-Testing.md) | The Linux testing workflow runs Torch through Wine. The [Gates preview](#bifrost-gates) adds world design and sector planning. |
+| [Space Engineers 2](Docs/SE2-Host-Preparation.md) | Experimental setup requires a compatible Host and game files you supply from an authorized source. |
 
-### Bifrost compared with AMP and AMP 3
+See [supported release scope](Docs/Supported-Release-Scope.md) for platform limits and experimental features.
 
-AMP 2 and Bifrost both cover the day-to-day work of hosting a game server, including settings, consoles, files, and backups. CubeCoders' AMP 3 public beta continues that work with improvements to multi-machine management, snapshots, file management, and access control. Bifrost's distinctive workflows are publishing an exact game recipe through Forge, approving that signed revision on each Host, and designing Space Engineers worlds in the same panel that manages the servers.
+## Mods and integrations
 
-| Workflow | AMP 2 | AMP 3 public beta | Bifrost |
-| --- | --- | --- | --- |
-| Add or maintain a game recipe | Uses built-in and community templates. Administrators can add their own template repositories. | Uses the AMP template library and supports templates written for AMP 2, with compatibility varying by template. | Authorized publishers can build a recipe in Forge, attach test evidence to its exact revision, sign it, and distribute it to selected subscribers. |
-| Control when an installation recipe reaches a Host | Administrators select a template from the panel's configured sources when creating a server. | Administrators deploy from templates and choose the game's version where the template exposes it. | Catalog delivery and Host approval are separate. An operator can see the proposed recipe revision and approve it for installation. Existing jobs keep the exact recipe they were issued with. |
-| Prepare a Space Engineers world | CubeCoders documents running Torch and importing configuration from a prepared world. | Public beta documentation describes template-driven game installation and configuration. | The experimental World Designer Studio imports supported world data, edits planets and asteroid belts in 3D, and checks spacing and overlaps before a world is built. The Gates Command Map adds sector assignments and route planning alongside the fleet. |
+| Provider | How it fits into Bifrost |
+| --- | --- |
+| SteamCMD | Retrieves dedicated server files from Steam for supported installs and updates. Some titles require an authorized account. |
+| Steam Workshop | Look up an item by its published file ID. Supported game integrations can apply eligible content to a server. |
+| TorchAPI | Find a plugin release and install eligible plugins on a stopped Space Engineers Torch server with administrator approval. |
+| Modrinth | Look up Minecraft mods and modpacks, inspect release and loader information, and open the project page. |
+| [CurseForge](#curseforge-integration) | API access requested. The first lookup covers Minecraft. Plans include discovery, installation, and updates across games. |
 
-For example, a publisher updating a Valheim recipe can record the install and restart results for that revision, send it to a pilot group, and publish it more widely after review. The receiving Controller verifies the release, and the Host operator decides when to approve the new recipe. Servers already running keep their existing recipe until an operator changes it.
+Read [how Bifrost uses Steam services](Docs/INTEGRATIONS.md) for details about provider requests and game downloads.
 
-### Signed Blueprints · Available in the current testing release
+## CurseForge integration
 
-Bifrost can verify who published a game recipe and that it matches the signed revision. A Blueprint records the runtime, game files, ports, and setup rules for that revision. The Host still has to approve the recipe before it can install a game. Receiving a catalog update leaves running servers on their existing recipes until an operator takes action.
+**TROA has applied for access to the [official CurseForge API](https://docs.curseforge.com/rest-api/).** Bifrost works without CurseForge. Our goal is to help administrators choose community content for a specific game server, understand what players will need, and manage compatible installs and updates from the panel.
 
-### Bifrost Forge · Available to authorized publishers
+### What the panel does today
 
-Forge is where Bifrost publishers build game recipes, record tests, sign releases, and send one game or a batch to subscribed installations. A publisher can test a revision with a pilot group before offering it more widely. Customer Controllers receive the signed catalog, and their operators decide what to approve and install. Automation for running those tests and scheduling releases remains in development.
+The first integration is a read-only lookup for Minecraft mods and modpacks. It requires an approved API key on the Controller. Without a key, the panel shows **API key required**.
 
-#### Global catalog and monthly maintenance · Planned
+With access enabled, an administrator can enter a project link, slug, or ID to check stable releases, game versions, loaders, and whether a dedicated server pack is listed. **View on CurseForge** opens the creator’s original project page. The lookup does not download or install any mod files.
 
-Once a Forge Blueprint is approved for general release, it will be listed in the global Bifrost catalog. The creator will be responsible for submitting a security update every month. If the Blueprint misses its monthly update deadline, Bifrost will automatically move it to **Holding** and remove it from new installation choices. It will return to the global catalog after a security update is submitted, reviewed, and approved. Existing game instances will keep running on their installed revisions, and Hosts will continue to approve the recipes they install.
+- **Requests start with the operator.** The Controller sends the project ID or slug to CurseForge and requests release details for a matching project. Each lookup makes at most two API requests and shows up to eight releases.
+- **Traffic stays limited.** The panel rate-limits lookups, requests results on demand, and marks responses to the browser `no-store`. It does not crawl the catalog, mirror projects, or prefetch files.
+- **Credentials stay private.** The Controller reads its API key from a server-side file. Bifrost does not bundle a key in the installer, send it to the browser, or include player data, server files, or Bifrost license keys in a project lookup.
 
-### Bifrost Gates · Experimental Space Engineers workspace
+### Plans for multiple games
 
-Gates is Bifrost's browser-based workspace for planning a network of Space Engineers servers. The Command Map shows which servers own each sector, how travel routes connect them, and where sector boundaries overlap. Operators can review their map and server assignments in the same panel they use to manage their fleet.
+We want to support mods, modpacks, maps, and other server content wherever CurseForge permits access and Bifrost supports the game. The examples below illustrate planned checks, subject to approval and testing for each game.
 
-#### World Designer Studio · What you can do today
+| Example | What an operator needs to know |
+| --- | --- |
+| [Minecraft modpacks](https://www.curseforge.com/minecraft/modpacks) | Can we update the server pack without changing loaders? Which dependencies need to change with it? |
+| [Palworld mods](https://www.curseforge.com/palworld) | Does this mod run on a dedicated server, and what does the Host need to load it? |
+| [7 Days to Die mods](https://www.curseforge.com/sdtd) | Can the server apply the change on its own, or do players need matching files? |
+| [Terraria maps](https://www.curseforge.com/terraria) | Can we start a new world from this map while keeping our existing world intact? |
 
-- **Start with a new layout or inspect an existing world.** Import supported Space Engineers save data, including SBC files, to see the world's layout and plan how to divide it across servers.
-- **Edit the system in 3D.** Move and resize planets, moons, asteroid rings, and belts. Enter exact coordinates and dimensions, inspect distances as you make changes, and use Undo to revise the layout.
-- **Review and save the plan.** Check object overlaps in Studio and sector conflicts in the Command Map. Save or export the design for another editing session.
-- **Build a playable save with a compatible worker.** A prepared Torch construction worker can write game-native voxel data. Local Windows Torch tests generated a moon, an asteroid ring, and a tilted belt, then reopened the save and verified the asteroid data. Linux construction and general worker availability remain in development.
+### Planned installation and updates
 
-#### Bifrost Gates and Nexus V3
+1. **Find a project** by game, category, or name. See the creator, original listing, available files, and release notes.
+2. **Check compatibility** with the selected server. Review game versions, dependencies, loader requirements, and any changes players need to make.
+3. **Review the proposed change.** Compare releases, see which files would change, and plan for any restart.
+4. **Approve the install or update.** Bifrost would back up the affected world and settings, retrieve only permitted files through official channels, check their integrity, and verify startup. Operators could restore the previous setup if a change fails.
 
-| | Bifrost Gates | Nexus V3 |
-| --- | --- | --- |
-| Administration | Browser workspace built into Bifrost Server Manager | Separate Nexus Controller for a network of Torch servers |
-| World preparation | Integrated 3D world authoring, save import, and sector and route planning | Cluster and sector configuration, including import from an existing world save |
-| Live gameplay | Local prototypes have transferred a player, inventory, and a grid using a reconnect. Continuous movement during the handoff remains in development. | Supports live travel and synchronizes shared game data such as factions, identities, and economy across servers. |
+### Creator credit and distribution
 
-The public Gates preview focuses on world design and network planning. Seamless player and grid handoffs between separate servers, broader shared player data, and production travel validation are still being built.
+We plan to display creator credit and link to each project’s CurseForge page and author support options. [CurseForge explains](https://support.curseforge.com/support/solutions/articles/9000207877) that third-party downloads don’t count toward its download totals or Reward Program earnings. Operators will always have a direct route to the original listing.
+
+For any future in-panel download, the author’s distribution choice applies to **every file, including dependencies**. If a required file is restricted or its permission cannot be verified, the installation will stop. Bifrost will not scrape pages, use alternate download links, or rehost files to bypass that choice.
+
+Bifrost is independent of CurseForge and Overwolf. Access is subject to [Overwolf’s third-party API terms](https://support.curseforge.com/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions) and the permissions granted for each game and use.
+
+## How Bifrost works
+
+The **Controller** runs the web panel and coordinates jobs. A **Host Agent** on each game machine carries out approved jobs and reports the results. One Controller can manage several Hosts, or you can run both roles on one machine.
+
+### Signed Blueprints and Bifrost Forge
+
+Each **Blueprint** defines the runtime, installation steps, ports, settings, and files that must survive an update. Authorized publishers use **Bifrost Forge** to build and sign these recipes. The Forge catalog distributes Bifrost server recipes and contains no CurseForge mod files.
+
+For example, a publisher who fixes a Valheim restart problem can attach test results to the revised recipe and release it to a pilot group. Your Controller verifies the signed revision. You decide when to approve it on each Host. Receiving a catalog update leaves running worlds on their existing recipes.
+
+[Forge publisher guide](Docs/Bifrost-Forge-Operator-Guide.md) · [Subscribe to signed Blueprints](Docs/Blueprint-Subscriptions.md)
+
+<details>
+<summary>Planned global catalog and monthly maintenance</summary>
+
+We plan to require a monthly security update for each Blueprint in the global catalog. A missed deadline would put that Blueprint on **Holding** and remove it from new installation choices until a reviewed update is approved. Existing servers would keep their installed revisions.
+
+</details>
+
+### Bifrost Gates
+
+**Experimental · Space Engineers.** Enable Gates under **Experimental features** to plan a world across multiple servers.
+
+- In **World Designer Studio**, start from a blank layout or import supported save data. Move planets and moons, shape asteroid rings and belts in 3D, and check distances and overlaps. Save or export the design.
+- In the **Command Map**, assign sectors to servers, plan routes between them, and find conflicting boundaries.
+
+Building a playable save requires a compatible Torch construction worker. The preview focuses on design and planning. Seamless movement of players and grids between live servers remains in development.
 
 ## System requirements
 
-The current Linux installer targets **Debian and Ubuntu on x86-64 (AMD64)** with systemd. You can run the Controller and game Host together or place them on separate machines.
+Use a Debian or Ubuntu **x86-64 (AMD64)** machine with systemd. For a small Controller-only VM, start with **4 vCPUs, 8 GiB of RAM, and 40 GiB of free persistent storage**. Add capacity for the games you plan to host.
 
 | Role | Requirements |
 | --- | --- |
-| **Controller** | Rootless Docker with the Docker Compose plugin, persistent storage for PostgreSQL and recovery checkpoints, and a browser-accessible HTTPS endpoint. The bundled setup uses TCP 8443 by default. |
-| **Linux game Host** | Rootless Podman, a dedicated non-root service account with subordinate UID and GID ranges, a working systemd user session, and Node.js 24.22.3 or later in the 24.x line. The Host must be able to reach its Controller over HTTPS. |
-| **Standalone installation** | Both sets of requirements on one machine. Plan separate capacity for the panel, container images, and the games you intend to run. |
+| Controller | Rootless Docker with the Compose plugin, persistent storage for PostgreSQL and recovery checkpoints, and browser access over HTTPS. The bundled setup uses TCP 8443 by default. |
+| Game Host | Rootless Podman, a dedicated non-root service account with subordinate UID and GID ranges, a systemd user session, Node.js 24.22.3 or later in the 24.x series, and HTTPS access to the Controller. |
+| Standalone | Both sets of requirements on one machine, with room for the panel, runtime images, game files, and backups. |
 
-For a **small Controller-only VM**, start with **4 vCPUs, 8 GiB RAM, and 40 GiB of free persistent storage** as a sizing recommendation. Game Hosts need resources based on the selected Blueprint, player count, mods, and worlds. The panel shows the proposed resource reservations and game ports during setup.
+### Example game sizing
 
-| Example Blueprint | Game CPU | Game RAM | Install disk estimate |
+| Blueprint | CPU | Memory | Estimated install space |
 | --- | ---: | ---: | ---: |
 | Valheim | 2 cores | 4 GiB | 13 GiB |
 | Stationeers | 4 cores | 12 GiB | 21 GiB |
 | Palworld | 4 cores | 16 GiB | 41 GiB |
 
-Disk estimates are rounded up from the recipe values. Allow extra space for cached images, world growth, and backups. Hosts need outbound access to the relevant download providers. Players connect through the selected game and query ports on the Host, using the protocol defined by the Blueprint.
+These estimates cover the game installation. Leave additional space for growing worlds, mods, cached runtime images, and backups. Review the reservations shown for your selected Blueprint before confirming.
 
-## Current scope
+## Getting started
 
-**v0.1.0-alpha.56.29 - Valheim and Palworld** is a testing prerelease for Debian and Ubuntu on x86-64. Game availability depends on the released Blueprints and the Host setup. Console commands, player information, and performance readings depend on what each game and its integration expose.
+For controlled testing, a **standalone installation** puts the Controller and game Host on the same machine.
 
-This repository is the public distribution and documentation repository for Bifrost Server Manager.
+1. Download the installer for your [release](#release-status), verify its checksum, and follow the [standalone installation guide](Docs/Standalone-Installation.md).
+2. Open the HTTPS address printed by the installer. Choose **Run independently**, create your administrator account, set up multi-factor authentication, and save your recovery codes.
+3. Review the installation terms and privacy notice, activate the free license, and approve your local Host and signed game catalog. Wait for the Host to come online.
+4. Open **Blueprints → Ready to install**. Choose a game, review its settings, resources, and ports, then confirm the installation.
+5. Follow the job in **Activity**. When the server is ready, join from a game client using the Host’s address and game port. The panel’s HTTPS address is for administrators.
+
+To add another machine later, create a one-use enrollment code on the Controller and approve the new Host’s request. See the [operator guide](docs/USER_GUIDE.md) for deployment roles and enrollment.
+
+## Licensing, privacy, and recovery
+
+TROA offers Bifrost free of charge. Donations are voluntary. You can activate an installation and use the server management features without donating. Server administrators control their own team’s permissions.
+
+Review the privacy notice in your installation for the data used in registration and license checks. **Optional product analytics are off by default.** Keep credentials, license keys, and recovery codes private.
+
+Back up game worlds separately from the panel. Before a panel update, keep the verified recovery checkpoint and store its recovery key separately. Host Agent and game updates have their own procedures.
+
+[Panel updates](Docs/Automatic-Panel-Updates.md) · [Recovery and key rotation](Docs/Recovery-and-Key-Rotation.md)
+
+## How Bifrost compares
+
+<details>
+<summary>Game server management with AMP 2, AMP 3, and Bifrost</summary>
+
+[AMP 2](https://cubecoders.com/AMP) and Bifrost both provide web-based game server administration. CubeCoders supports [community templates](https://discourse.cubecoders.com/t/about-community-contributed-configurations/2230), and the [AMP 3 beta](https://discourse.cubecoders.com/t/amp-3-beta-neptune-v3-0-4-release-notes/43842) adds multi-machine management and snapshot controls while continuing support for AMP 2 templates.
+
+In Bifrost, you can trace a game recipe from the publisher’s test results through signing, delivery, and Host approval. That matters when you want to try a revision on one machine before offering it to the rest of your community.
+
+</details>
+
+<details>
+<summary>Space Engineers world planning with Bifrost Gates and Nexus V3</summary>
+
+[Nexus V3](https://se-nexus.net/docs/nexus-capabilities) divides a Space Engineers world into sectors across Torch instances and synchronizes shared data. Bifrost Gates brings world design and sector planning into the same panel that manages your servers. For a community that needs live travel between servers today, Gates is still a preview.
+
+</details>
+
+## Support and feedback
+
+[The Realms of Asgard, Inc.](https://therealmsofasgard.com/) is a nonprofit organization bringing people together through gaming, mental health advocacy, and education.
+
+- **Need help?** Visit the [Bifrost project page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager) or [join TROA on Discord](https://discord.com/invite/troainc).
+- **Found a bug?** [Open an issue](https://github.com/troainc/Bifrost-Server-Manager-Public/issues). Include the Bifrost version, operating system, game, Blueprint revision, and steps to reproduce it. Remove credentials and personal information from screenshots and logs.
+- **Reporting a security or privacy concern?** [Contact TROA privately](https://therealmsofasgard.com/contact) to arrange a secure way to share details. Keep sensitive reports out of public issues.
