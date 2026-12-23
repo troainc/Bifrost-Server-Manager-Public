@@ -255,5 +255,110 @@
     "digest": "sha256:421bf4b602dcfe7a814b6f9e08991d9942fdc8e8e407b8ab0c70c50d8b93757f",
     "keyId": "ed25519-sha256:0c0369412260010ab125acf2f77a922a59aefbdb06d83d21b817bcf2ece8abfd",
     "signature": "cHJpqYlFp_j_wBR5Kwv1WZSOme_qpu0gLENVEnirUxr72ZtSKvgDXwFLK2PX9Oiy1GPDgzDISK-gJXuRbDAEAw"
+  },
+  {
+    "manifest": {
+      "schemaVersion": 1,
+      "id": "valheim-plus",
+      "version": "1.0.0",
+      "displayName": "Valheim · Plus (experimental)",
+      "architecture": "x64",
+      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:84f6132e57486bad1afd5281a8fbd9ea85b65a1b2b4bf15203b1cf4e38b6997b",
+      "imageId": "sha256:40633a72b4d14af660d4d5fc21633ed4e99a985b5c2ec6e7d310363a6e767e99",
+      "imageArchive": {
+        "url": "https://github.com/troainc/Bifrost-Server-Manager-Public/releases/download/v0.1.0-runtime.57/bifrost-runtime-survival-native-83aecd050f03.oci.tar",
+        "sha256": "83aecd050f0335a9a0ec78b0640a3e37e15eabd60f6d50ed958cabe1da19204c",
+        "sizeBytes": 152504320,
+        "unpackedBytes": 508682240
+      },
+      "executable": "/usr/local/bin/bifrost-survival-server",
+      "args": [
+        "valheim",
+        "{{port:game}}",
+        "{{port:query}}"
+      ],
+      "uid": 1000,
+      "gid": 1000,
+      "ports": [
+        {
+          "id": "game",
+          "protocol": "udp",
+          "containerPort": 2456,
+          "defaultHostPort": 2456,
+          "containerPortFromHost": true
+        },
+        {
+          "id": "query",
+          "protocol": "udp",
+          "containerPort": 2457,
+          "defaultHostPort": 2457,
+          "containerPortFromHost": true
+        }
+      ],
+      "minimumMemoryBytes": 4294967296,
+      "maximumMemoryBytes": 68719476736,
+      "minimumDiskBytes": 13546088448,
+      "maximumNanoCpus": 16000000000,
+      "readiness": {
+        "mode": "log",
+        "marker": "Opened Steam server",
+        "timeoutSeconds": 900
+      },
+      "gameSettings": {
+        "adapter": "valheim",
+        "path": "valheim/server.json"
+      },
+      "initialFiles": [
+        {
+          "path": "valheim/server.json",
+          "content": "{\n  \"ServerName\": \"Bifrost Valheim Plus\",\n  \"WorldName\": \"VPlusWorld\",\n  \"Password\": \"\",\n  \"Public\": false,\n  \"Crossplay\": false,\n  \"InstanceId\": \"bifrost\",\n  \"SaveInterval\": 1800,\n  \"Backups\": 4,\n  \"BackupShort\": 7200,\n  \"BackupLong\": 43200,\n  \"Preset\": \"Unchanged\",\n  \"Combat\": \"Unchanged\",\n  \"DeathPenalty\": \"Unchanged\",\n  \"Resources\": \"Unchanged\",\n  \"Raids\": \"Unchanged\",\n  \"Portals\": \"Unchanged\",\n  \"NoBuildCost\": false,\n  \"PlayerEvents\": false,\n  \"PassiveMobs\": false,\n  \"NoMap\": false\n}\n"
+        }
+      ],
+      "download": {
+        "gameId": "valheim-plus",
+        "gameVersion": "steam-27032955-plus-10.4.0.0",
+        "steam": {
+          "appId": 896660,
+          "platform": "linux",
+          "buildId": "27032955",
+          "executable": "/usr/local/bin/bifrost-steamcmd"
+        },
+        "artifacts": [
+          {
+            "url": "https://github.com/Grantapher/ValheimPlus/releases/download/10.4.0.0/UnixServer.zip",
+            "sha256": "8050fb059134d967833a5f7fda1fe210b104d4b7594166ef724f6672f59fd388",
+            "sizeBytes": 853718,
+            "path": "UnixServer.zip",
+            "format": "zip"
+          }
+        ],
+        "requiredFiles": [
+          "valheim_server.x86_64",
+          "BepInEx/core/BepInEx.Preloader.dll",
+          "BepInEx/plugins/ValheimPlus.dll",
+          "doorstop_libs/libdoorstop_x64.so"
+        ],
+        "maximumBytes": 6442450944,
+        "maximumFiles": 40000,
+        "timeoutSeconds": 3600
+      },
+      "dataMounts": [
+        {
+          "path": "config",
+          "destination": "/bifrost/server/BepInEx/config"
+        },
+        {
+          "path": "cache",
+          "destination": "/bifrost/server/BepInEx/cache"
+        },
+        {
+          "path": "vplus-data",
+          "destination": "/bifrost/server/BepInEx/vplus-data"
+        }
+      ]
+    },
+    "digest": "sha256:6f684e4e52201e9d34b00ac6a2e64258fc9172c94775567fd4e2e60b23a5c057",
+    "keyId": "ed25519-sha256:0c0369412260010ab125acf2f77a922a59aefbdb06d83d21b817bcf2ece8abfd",
+    "signature": "5z1kY_Kmbc-zcDhIrC6_nHpJh5DFPtIo3qcFYyqslhcwMteSQ0SQf972IWntqXff8GhjeNfYecYs8ctDwFNcAw"
   }
 ]

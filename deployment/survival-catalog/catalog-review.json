@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "scope": "controlled-testing",
-  "reviewer": "Valheim 1.0.2 and Palworld 1.0.3 passed clean Linux installation, restart, settings and restored-world checks. Stationeers 1.0.2 is unchanged. Player joins remain separate.",
-  "reviewedAt": "2026-12-22T10:18:15.901Z",
+  "reviewer": "Added Valheim Plus 1.0.0 for controlled testing only. Freya verified installation, settings persistence, restart and saved world reload. Windows and Unix client plugin hashes matched. A player join is still required. The three previously signed recipes are unchanged.",
+  "reviewedAt": "2026-12-23T04:55:17.101Z",
   "verification": {
     "kind": "isolated-linux-artifacts",
     "networkServicesPaid": false
@@ -176,6 +176,63 @@
         "coldImport": {
           "file": "palworld-cold-import.json",
           "digest": "sha256:6e922b98f236751fba1788024fcca5d3b5fc0d46b6439d7897b82da59681c51f"
+        }
+      }
+    },
+    {
+      "id": "valheim-plus",
+      "manifestDigest": "sha256:6f684e4e52201e9d34b00ac6a2e64258fc9172c94775567fd4e2e60b23a5c057",
+      "image": "ghcr.io/troainc/bifrost-survival-native@sha256:84f6132e57486bad1afd5281a8fbd9ea85b65a1b2b4bf15203b1cf4e38b6997b",
+      "imageId": "sha256:40633a72b4d14af660d4d5fc21633ed4e99a985b5c2ec6e7d310363a6e767e99",
+      "highCriticalFindings": 0,
+      "nonRootReadOnlySmoke": true,
+      "downloadLayoutVerified": true,
+      "scanDigest": "sha256:d93a36d8d1ecf0c2dfa11241ce93a9433699a15d0ad3b50d6e54479045205271",
+      "smokeDigest": "sha256:fce14c2ffa291e1246f6cbf240abb4010cfdb2b75aae73e1402115e6803dfd28",
+      "localEvidence": {
+        "scan": {
+          "file": "scan.json",
+          "digest": "sha256:d93a36d8d1ecf0c2dfa11241ce93a9433699a15d0ad3b50d6e54479045205271"
+        },
+        "archive": {
+          "file": "archive.json",
+          "digest": "sha256:e318606b7001744080f90f57d7ca16ddf405331845f6086dafe7ca279c16c5b9"
+        },
+        "sourceManifest": {
+          "file": "plus-manifest.json",
+          "digest": "sha256:26305a6a20be24efdb0185862ede5a523ebc12c70529c08320e43fe50b92bada"
+        },
+        "sourceResult": {
+          "file": "plus-result.json",
+          "digest": "sha256:44ce8dac92f6d922d19438a1903af89945843ceb0766d23ca8486c988e6b4b16"
+        },
+        "sourceRestart": {
+          "file": "plus-restart.json",
+          "digest": "sha256:f37db461f992dc7713200d4fe862caae5f2a3e3caba2376328a1ed59e8de7bc6"
+        },
+        "sourceSettings": {
+          "file": "plus-settings.json",
+          "digest": "sha256:5a06b4cc09b9318efa014f9997a6a4377656b8c6691b473633ede3f2735da724"
+        },
+        "sourceStop": {
+          "file": "plus-stop.json",
+          "digest": "sha256:a476d38d124caf9fe87cd9da8928db11e16f53a6c61384222e375a6d4d2e237a"
+        },
+        "sourceConfinement": {
+          "file": "plus-confinement.json",
+          "digest": "sha256:73c56592e64e701bea84151fe2c67ac5a9471ae09c050e8e168b0e44f82f1ee6"
+        },
+        "smoke": {
+          "file": "plus-smoke.json",
+          "digest": "sha256:fce14c2ffa291e1246f6cbf240abb4010cfdb2b75aae73e1402115e6803dfd28"
+        },
+        "layout": {
+          "file": "plus-layout.json",
+          "digest": "sha256:bccd354bd2e0b9b4175200502895e516c50049cdb18c4637d95aa246cb395f4f"
+        },
+        "coldImport": {
+          "file": "plus-cold-import.json",
+          "digest": "sha256:dacc46e191fb81de1a92c90756249c2410e0885f6fbb1e619de814ef91ff02f9"
         }
       }
     }

@@ -2,19 +2,22 @@
 
 ## Current testing packages
 
-Use the catalog and Host Agent that match your customer prerelease. For Alpha 56.29, review the signed handoff and approve the listed recipe revisions on the Host before installation.
+Use the catalog and Host Agent that match your customer prerelease. For Alpha 56.30, review the signed handoff and approve the listed recipe revisions on the Host before installation.
 
 | Game | Blueprint revision | Release |
 | --- | --- | --- |
 | Stationeers | 1.0.2 | [Runtime 56](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.56) |
 | Valheim | 1.0.2 | [Runtime 57](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.57) |
 | Palworld | 1.0.3 | [Runtime 57](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.57) |
+| Valheim Plus (experimental) | 1.0.0 | [Runtime 57](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.57) |
+
+Install Plus as a separate server. Players need Steam, BepInEx and matching Valheim Plus 10.4.0.0 clients. Crossplay is disabled. Preserve a backup before moving any world data.
 
 The Host retrieves game files through SteamCMD during installation. The packages contain Bifrost runtime and recipe assets.
 
 ## Historical runtime 55 package
 
-The procedure below applies to the original Test 54 and Alpha 55 setup. Follow the matched package instructions above for Alpha 56.29.
+The procedure below applies to the original Test 54 and Alpha 55 setup. Follow the matched package instructions above for Alpha 56.30.
 
 Download **bifrost-native-games.55.1.zip** from the [native game testing release](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.55). This adds three signed Linux recipes and the matched compiled Host Agent candidate. The runtime is downloaded automatically from the immutable public release; SteamCMD downloads the official game files during installation. No game binaries, credentials or worlds are redistributed.
 
