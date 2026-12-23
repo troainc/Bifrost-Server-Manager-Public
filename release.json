@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.30",
-  "buildName": "Server Controls and Packages",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.30 - Server Controls and Packages",
+  "version": "v0.1.0-alpha.56.31",
+  "buildName": "Interactive Consoles",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.31 - Interactive Consoles",
   "status": "candidate"
 }

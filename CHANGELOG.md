@@ -8,6 +8,10 @@ Use the [project README](README.md) for current installation instructions and [G
 
 - Reorganized the public README, operator guides, release scope, and historical records. Added an overview of SteamCMD downloads and Workshop lookups.
 
+## v0.1.0-alpha.56.31 - Interactive Consoles (2026-12-23)
+
+The Game console sends native commands through a supported game input channel. Console availability depends on the game, the installed Agent, and any required bridge. The optional restricted Linux container terminal requires a matching Agent and Controller, explicit per-game Host opt-in and administrator MFA. It stays off by default. This update does not install mods or change game ports.
+
 ## v0.1.0-alpha.56.30 - Server Controls and Packages (2026-12-23)
 
 Update the Linux Host Agent for installed-recipe port changes and game input. Operators can choose CPU, memory and a disk planning budget within Host policy. Forge publishers must provide current security evidence every 30 days to keep new installations available. Running games keep their worlds. Valheim Plus requires matching clients. Nexus ZIP uploads are staged for review.
