@@ -1,14 +1,16 @@
 # Release and verification records
 
+Selecting Hosts from a Host opens the inventory. Reselecting a nested Settings, Activity, Backups or Automation page returns to its parent. At the top level the sidebar refreshes the current view. The Game servers badge keeps the fleet total when viewing one Host or paging through a larger inventory. This release also improves narrow-screen scrolling, labels and setup links. It does not change game ports, worlds or recipes.
+
 The Game console sends native commands through a supported game input channel. Console availability depends on the game, the installed Agent, and any required bridge. The optional restricted Linux container terminal requires a matching Agent and Controller, explicit per-game Host opt-in and administrator MFA. It stays off by default. This update does not install mods or change game ports.
 
 Bedrock now uses the game's local NetherNet server information when a matching TCP port is published. Supported Linux Minecraft servers can report measured ticks per second. The installer waits for Ubuntu and Debian package locks during automatic security updates.
 
-Use the documentation for the version installed on your system. The current customer testing release is **v0.1.0-alpha.56.31 - Interactive Consoles**.
+Use the documentation for the version installed on your system. The current customer testing release is **v0.1.0-alpha.56.32 - Fleet Navigation**.
 
 | Record | Coverage |
 | --- | --- |
-| [Alpha 56.31 prerelease](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.31) | Published customer installer, release notes, and checksums |
+| [Alpha 56.32 prerelease](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.32) | Published customer installer, release notes, and checksums |
 | [Runtime 57](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.57) | Valheim and Palworld runtime and recipe revisions |
 | [Runtime 56](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.56) | Stationeers runtime and recipe revision |
 | [Test 54 verification](Docs/Test-54-Storage-Recommendations-2026-11-23.md) | Historical installer, storage guidance, and acceptance evidence |

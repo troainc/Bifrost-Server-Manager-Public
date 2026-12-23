@@ -8,6 +8,10 @@ Use the [project README](README.md) for current installation instructions and [G
 
 - Reorganized the public README, operator guides, release scope, and historical records. Added an overview of SteamCMD downloads and Workshop lookups.
 
+## v0.1.0-alpha.56.32 - Fleet Navigation (2026-12-23)
+
+Selecting Hosts from a Host opens the inventory. Reselecting a nested Settings, Activity, Backups or Automation page returns to its parent. At the top level the sidebar refreshes the current view. The Game servers badge keeps the fleet total when viewing one Host or paging through a larger inventory. This release also improves narrow-screen scrolling, labels and setup links. It does not change game ports, worlds or recipes.
+
 ## v0.1.0-alpha.56.31 - Interactive Consoles (2026-12-23)
 
 The Game console sends native commands through a supported game input channel. Console availability depends on the game, the installed Agent, and any required bridge. The optional restricted Linux container terminal requires a matching Agent and Controller, explicit per-game Host opt-in and administrator MFA. It stays off by default. This update does not install mods or change game ports.
