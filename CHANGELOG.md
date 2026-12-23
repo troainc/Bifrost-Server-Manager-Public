@@ -1,5 +1,7 @@
 # Bifrost Server Manager changelog
 
+Bedrock now uses the game's local NetherNet server information when a matching TCP port is published. Supported Linux Minecraft servers can report measured ticks per second. The installer waits for Ubuntu and Debian package locks during automatic security updates.
+
 Use the [project README](README.md) for current installation instructions and [GitHub Releases](https://github.com/troainc/Bifrost-Server-Manager-Public/releases) for published assets. Historical entries describe the state of each version at the time of writing.
 
 ## Documentation

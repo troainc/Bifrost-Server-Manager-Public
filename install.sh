@@ -339,7 +339,7 @@ prepare_automatic_instance_host() {
       [[ ! -e "$existing_state" && ! -L "$existing_state" ]] || fail 'An existing game Host requires recovery or handover; it will not be overwritten.'
     done
     grep -q "^$game:" /etc/subuid && grep -q "^$game:" /etc/subgid || fail 'The game account requires subordinate UID/GID ranges for rootless Podman.'
-    run_task 'Install local game Host prerequisites' env DEBIAN_FRONTEND=noninteractive apt-get -q install -y podman slirp4netns fuse-overlayfs xz-utils
+    run_task 'Install local game Host prerequisites' env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 -q install -y podman slirp4netns fuse-overlayfs xz-utils
     loginctl enable-linger "$game"
     systemctl start "user@$game_uid.service"
   fi
@@ -615,7 +615,7 @@ automated_bootstrap() {
   ui_banner
   ui_step 'VM PREPARATION' 'One-time administrator setup; the application runs as bifrost.'
   run_task 'Refresh Debian/Ubuntu package sources' apt-get -q update
-  run_task 'Install VM prerequisites' env DEBIAN_FRONTEND=noninteractive apt-get -q install -y uidmap kmod dbus-user-session iptables python3 openssl ca-certificates curl tar
+  run_task 'Install VM prerequisites' env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 -q install -y uidmap kmod dbus-user-session iptables python3 openssl ca-certificates curl tar
   modprobe nf_tables
   printf 'nf_tables\n' > /etc/modules-load.d/bifrost-rootless.conf
   prepare_account
@@ -624,7 +624,7 @@ automated_bootstrap() {
   uid=$(id -u bifrost); account_home=$(getent passwd bifrost | cut -d: -f6)
   if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns && $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]; then
     [[ "$account_home" == /home/bifrost ]] || fail 'The rootlesskit AppArmor profile requires the managed /home/bifrost account.'
-    command -v apparmor_parser >/dev/null || run_task 'Install Ubuntu AppArmor profile tools' env DEBIAN_FRONTEND=noninteractive apt-get -q install -y apparmor
+    command -v apparmor_parser >/dev/null || run_task 'Install Ubuntu AppArmor profile tools' env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 -q install -y apparmor
     local profile=/etc/apparmor.d/bifrost-rootlesskit next
     next=$(mktemp)
     cat > "$next" <<'BIFROST_ROOTLESSKIT_APPARMOR'
@@ -1111,7 +1111,7 @@ rm -f "$INSTALL_DIR/customer-images.tar"
 ui_step '06 / 06   Bring your panel online' 'Waiting for the database, API and web services to be healthy.'
 cd "$INSTALL_DIR"
 docker compose config --quiet
-run_task 'Start and check all panel services' docker compose up -d --wait --wait-timeout 180
+run_task 'Start and check all panel services' docker compose up -d --wait --wait-timeout 360
 ui_step 'PANEL SERVICES HEALTHY' 'The management services are healthy. If automatic local Host preparation was selected, wait for it to finish before browser setup.'
 printf '\n  Node role: %s\n' "$BIFROST_INSTALL_ROLE"
 if [[ "$BIFROST_INSTALL_ROLE" == instance || "$BIFROST_INSTALL_ROLE" == hybrid ]]; then

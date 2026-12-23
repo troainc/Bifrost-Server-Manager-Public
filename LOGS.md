@@ -1,5 +1,7 @@
 # Release and verification records
 
+Bedrock now uses the game's local NetherNet server information when a matching TCP port is published. Supported Linux Minecraft servers can report measured ticks per second. The installer waits for Ubuntu and Debian package locks during automatic security updates.
+
 Use the documentation for the version installed on your system. The current customer testing release is **v0.1.0-alpha.56.30 - Server Controls and Packages**.
 
 | Record | Coverage |

@@ -1,5 +1,7 @@
 # Distribution scope and release context
 
+Bedrock now uses the game's local NetherNet server information when a matching TCP port is published. Supported Linux Minecraft servers can report measured ticks per second. The installer waits for Ubuntu and Debian package locks during automatic security updates.
+
 The public repository contains Bifrost installers, deployment templates, release metadata, and operator guides. The current metadata identifies **v0.1.0-alpha.56.30 - Server Controls and Packages**, which is also available as a controlled-testing prerelease.
 
 | Record | Purpose |
