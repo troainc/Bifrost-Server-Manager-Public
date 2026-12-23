@@ -18,6 +18,20 @@ The **Controller** runs the web panel and coordinates work. A **Host Agent** run
 
 A **Blueprint** describes how to install and run a particular game. It defines the runtime, ports, settings, and persistent files. When creating an instance, an operator chooses the Blueprint and Host, reviews the proposed configuration, and follows the installation in the panel. A Blueprint also determines which game-specific controls are available after setup.
 
+## What sets Bifrost apart
+
+### Signed Blueprints · Available in the current testing release
+
+Bifrost can verify who published a game recipe and that it matches the signed revision. A Blueprint records the runtime, game files, ports, and setup rules for that revision. The Host still has to approve the recipe before it can install a game. Receiving a catalog update leaves running servers on their existing recipes until an operator takes action.
+
+### Bifrost Forge · Available to authorized publishers
+
+Forge is where Bifrost publishers build game recipes, record tests, sign releases, and send one game or a batch to subscribed installations. A publisher can test a revision with a pilot group before offering it more widely. Customer Controllers receive the signed catalog, and their operators decide what to approve and install. Automation for running those tests and scheduling releases remains in development.
+
+### Bifrost Gates · Experimental Space Engineers workspace
+
+The opt-in Gates preview provides tools for planning connected Space Engineers worlds. Operators can map sectors and routes, review overlapping boundaries, and design layouts in the 3D World Studio. Building playable saves requires a compatible construction worker. Live travel between separate servers and the seamless handoff of players, inventories, and grids remain in development and are outside the current customer testing scope.
+
 ## Current scope
 
 **v0.1.0-alpha.56.29 - Valheim and Palworld** is a testing prerelease for Debian and Ubuntu on x86-64. Game availability depends on the released Blueprints and the Host setup. Console commands, player information, and performance readings depend on what each game and its integration expose.
