@@ -1,5 +1,7 @@
 # Test 52: automatic Host checksum repair
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Test 51 could start its panel successfully, verify its Host archive signature,
 then stop with `sha256sum: standard input: no properly formatted checksum lines
 found`. Its release checksum inventory contained Windows CRLF line endings.

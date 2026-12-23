@@ -1,3 +1,7 @@
+# Test 43 delivery and verification
+
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 ## 2026-11-14 - Test43 delivered and verified
 
 Both Bifrost main branches are merged: private770a20bee617fbb6bc40fb90c991d5f613e3f453/publice50ac6f41bc81738747219f4d99f9982ea9cdab0. Master native Coolifygv4i3ueuout7ouyo5g2hb11a finished01:27:26UTC; six healthy services, original mounts,16secret files, keys/branding and79-row journal retained. One monotonic MFA replay counter advanced with matching successful login audit; every other identity/password/MFA/role/permission field matches the checkpoint. Installation-profile configuration matches; only updated_at differs. Existing activity was preserved.

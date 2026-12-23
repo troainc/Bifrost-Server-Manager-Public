@@ -1,25 +1,27 @@
-# Linux installation and first game server â€” local candidate Test 35
+# Standalone installation and first game server
 
-The public administrator bootstrap is for Debian/Ubuntu x86_64 with systemd. The panel runs as `bifrost` in rootless Docker; games run as the separate `bifrost-games` account in rootless Podman. Administrator authentication prepares OS prerequisites once; neither application nor Agent runs as root. This candidate is unpublished. After approval/publication, use its exact checksum-pinned command; existing website commands refer to earlier prereleases.
+Use Debian or Ubuntu x86-64 with systemd. Open the [published release](../README.md#release-status) you intend to install, download its installer, and verify its checksum before running it. Follow the installation instructions for that release.
+
+The bootstrap uses administrator access to prepare approved prerequisites. The panel runs as `bifrost` in rootless Docker. Game services run separately as `bifrost-games` in rootless Podman.
 
 ## Independent standalone machine
 
 1. Install with `--instance`. Keep the terminal open through **Local Host prepared**. Default panel HTTPS is `https://YOUR-HOST:8443/install`. Verify the server's generated public certificate before trusting it in a browser.
 2. Select **Run independently**. Create the first administrator, configure MFA and save recovery codes. Review the platform terms/disclosure, then activate the free license. In an installation-test build, separately authorize the disclosed testing check-ins when requested; analytics remains optional and off.
 3. At **Connect your hosts**, approve the isolated local Host and the bundled signed game catalog, then select **Set up local Host**. No pairing code, external master membership or copied Host command is needed for this prepared standalone path.
-4. Wait for **Local Host online Â· reviewed catalog approved**. This requires the real Agent's authenticated heartbeat; an enrollment request alone is not readiness. If you entered the panel early, the same completion step remains under **Hosts â†’ Local Host setup guide**. On an Instance, **Add host** also opens this automatic setup/status; manual pairing is offered only when no automatic Host was prepared.
-5. Open **Blueprints â†’ Ready to install â†’ Choose a host and install**, or **Game servers â†’ Create instance**. Choose a reviewed recipe, online compatible Host, resources and game ports. Review that game's terms, preview placement, confirm and create it. The action is recorded automatically in the audit log. Draft/candidate definitions cannot be accepted into an executable catalog from the browser.
+4. Wait for **Local Host online · reviewed catalog approved**. This requires the real Agent's authenticated heartbeat; an enrollment request alone is not readiness. If you entered the panel early, the same completion step remains under **Hosts → Local Host setup guide**. On an Instance, **Add host** also opens this automatic setup/status; manual pairing is offered only when no automatic Host was prepared.
+5. Open **Blueprints → Ready to install → Choose a host and install**, or **Game servers → Create instance**. Choose a reviewed recipe, online compatible Host, resources and game ports. Review that game's terms, preview placement, confirm and create it. The action is recorded automatically in the audit log. Draft/candidate definitions cannot be accepted into an executable catalog from the browser.
 6. Follow the installation job until readiness, then test the player connection. An online panel/Host or startup marker alone does not prove a player can join.
 
 ## Capacity and player access
 
-Torch requires 6 GiB game RAM, 3 CPU reservations and 20 GiB free game-data storage plus a 0.5 GiB margin. Panel/runtime resources are additional. The fresh Host defaults reserve about 80% of machine memory/CPUs; a small VM may have insufficient Host policy capacity. Check the creation screen's effective limits and free-space report. These are safety requirements, not claimed current disk usage. Thin-provisioning the virtual disk does not increase the guest filesystem automatically.
+The reviewed Torch recipe reserves 6 GiB of game RAM and 3 CPUs and estimates 20 GiB of game-data storage plus a 0.5 GiB margin. Budget separately for the panel, cached images, saves, and backups. The creation screen shows the Host's effective limits and free-space report. CPU and memory reservations are enforced by Host policy. Storage estimates are advisory. Filesystem errors still stop the affected operation.
 
 Game ports are operator choices. Torch defaults remain UDP 27016 (game) and 8766 (Steam); 2750 is one site's selection, not a global requirement. The selected Torch game port is used internally and on the Host. Players connect to the Host's LAN IP and chosen game port. Allow additional disk for runtime image cache and extraction, beyond the game storage floor. Remote players need its public address and a matching router/firewall forward; panel HTTPS does not transport game UDP. Keep the Agent/database private.
 
 ## Connecting to a separate Controller
 
-Choose **Connect to a Controller** only if a fleet administrator supplies that panel's HTTPS address. Verify its Node ID/signing identity, activate this Instance's own license, then use a fresh one-time code from that Controller's **Hosts â†’ Add host**. The parent administrator approves the connection request. The prepared worker completes the signed join and starts its Agent after approval. Create games in the parent panel after the heartbeat. The TROA licensing-service URL is not the fleet pairing address.
+Choose **Connect to a Controller** only if a fleet administrator supplies that panel's HTTPS address. Verify its Node ID/signing identity, activate this Instance's own license, then use a fresh one-time code from that Controller's **Hosts → Add host**. The parent administrator approves the connection request. The prepared worker completes the signed join and starts its Agent after approval. Create games in the parent panel after the heartbeat. The TROA licensing-service URL is not the fleet pairing address.
 
 ## Manual / remote Host-only installation
 
@@ -45,11 +47,7 @@ Ubuntu 24.04 namespace restrictions are handled by a path-specific profile for `
 
 Use the matched updater for panel updates. Existing Host policy is not silently changed; enrolled Host upgrades need their supported preserved-state path. `--resume-local-host --upgrade` is only for prepared **unenrolled** automatic services. A full wipe is a separate destructive operation with review and `WIPE ALL`; ordinary reinstall is not a clean Host/database reset. See the public reset guide for incomplete versus enrolled setup. Bifrost does not provision hypervisor VMs; Windows public installation remains preview.
 
-## Verification scope
-
-Test 28 verification is recorded with the release's source provenance and acceptance evidence. Runtime checks and synthetic fixtures are distinguished from clean distro installation and real vendor/player acceptance. Earlier release assets remain immutable.
-
-## Unpublished local acceptance
+## Install from a verified local release bundle
 
 Provision independently reviewed rootless Docker/Compose and OS prerequisites first; automatic Docker/Compose downloads are paused by [prerequisite security review](Prerequisite-Security-Review.md). The Bifrost asset mirror is not an air-gapped OS or vendor-game installer.
 

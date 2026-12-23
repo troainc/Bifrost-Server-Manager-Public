@@ -1,5 +1,7 @@
 # Public distribution production-readiness audit — November 13, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 > Delivery follow-up: signed Test 39 is now published and all 25 assets are anonymously verified. See [current delivery evidence](Test-39-Delivery-2026-11-13.md). The candidate/unpublished statements below record the earlier frozen audit; no real customer update or game acceptance is implied.
 
 ## Verdict and scoring

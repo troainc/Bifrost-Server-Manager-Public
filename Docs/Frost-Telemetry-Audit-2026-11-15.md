@@ -1,5 +1,7 @@
 # Public instance Frost and telemetry candidate review
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 This is an **unreleased source candidate** following Test45. No installer command, release hash, signed asset or deployed installation is changed by this document. The public repository remains distribution-only; the application builds its customer edition separately from owner/master authority. Gate stays opt-in experimental.
 
 The shared candidate restores distinct Host and game-process readings, bounded full-range history, player occupancy and available game API information. It fixes Fleet omitting servers with NULL telemetry, retains selected history resources across context changes, provides a restrained Bifrost Frost palette and original navigation glyphs, and corrects misleading unavailable-console text and control spacing. Canonical edition branding and the other themes remain.

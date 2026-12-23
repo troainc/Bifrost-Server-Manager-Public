@@ -1,5 +1,7 @@
 # Test 38 Node security testing release — October 23, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 [Test 38](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.38) is published as an immutable signed testing prerelease. All 28 assets were anonymously downloaded over HTTPS and matched their local SHA-256 and size. Test 37 remains available and unchanged. The published installer SHA-256 is `66a8b63b2a097bfbae012e30753d4f6f7d766f6b099b0567a4df36966dfd46f1`.
 
 The new installer pins the official Node 24.22.1 Linux x64 archive with SHA-256 `6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6` for fresh automatic Hosts. Manual Host installation also requires Node 24.22.1 or later in 24.x. The Controller package uses a digest-pinned Node 24.22.1 runtime; the PostgreSQL image retains Test 37's exact image configuration. The panel-only `--update` command remains separate from enrolled Host Agent and game updates.

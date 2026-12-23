@@ -1,5 +1,7 @@
 # Test50 Steam and file-management candidate
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 This is a candidate for controlled owner testing. Test49 remains delivered until a signed immutable Test50 release is published and verified. Existing features, settings, accounts, MFA, keys, enrollment, games, worlds and old releases are retained.
 
 The shared manager now uses one **Install server** flow for an executable game blueprint: it suggests a compatible Host, a useful name, two CPU cores within the Host/recipe limits, and non-conflicting ports. Advanced resource and package tools remain available. Game terms and vendor ownership are still explicit. A descriptive catalogue entry is not a working runtime recipe.

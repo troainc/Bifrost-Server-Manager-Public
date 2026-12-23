@@ -1,3 +1,7 @@
+# Historical README snapshot
+
+See the [current README](../../README.md) for installation and release information.
+
 ## 2026-10-16 - Published matched Test 33
 
 Test 33 is published at https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.33 . Its 17 assets have exact GitHub size/digest matches; the installer, updater, checksum manifest, Linux Host archive and source provenance also match anonymous HTTPS downloads. Installer SHA-256: `57d7147a78a71a32bfa626b5632b1389d0dd40363efa595ba1647925c0a1add5`. Compiled private source: `e429321cfdae171cdd89a732111278e5c0b0fcbc`; immutable public packaging source: `3aca71d87fc4f9651a32175dcb25ea0074fa4d95`.
@@ -22,9 +26,9 @@ Matched compiled customer/Host artifacts and signed Torch1.0.2 completed clean D
 
 ## Test 27 standalone onboarding
 
-Use the release-pinned Debian/Ubuntu commands on the [testing installation page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager#testing-installation). Follow [Standalone installation](Docs/Standalone-Installation.md) from administrator/MFA/licensing through explicit local Host/catalog approval and first game creation. Root only prepares the OS; applications run as isolated non-root accounts. The automatic platform/catalog is x86_64.
+Use the release-pinned Debian/Ubuntu commands on the [testing installation page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager#testing-installation). Follow [Standalone installation](../Standalone-Installation.md) from administrator/MFA/licensing through explicit local Host/catalog approval and first game creation. Root only prepares the OS; applications run as isolated non-root accounts. The automatic platform/catalog is x86_64.
 
-For a standalone installation still in setup/licensing, use the separate pre-enrollment reset described in [Full automatic Instance reset](Docs/Full-Automatic-Instance-Reset.md). Test27 includes separate reviewed reset modes for incomplete setup and an enrolled automatic Host. Both require the explicit WIPE ALL confirmation. Earlier release assets remain unchanged.
+For a standalone installation still in setup/licensing, use the separate pre-enrollment reset described in [Full automatic Instance reset](../Full-Automatic-Instance-Reset.md). Test27 includes separate reviewed reset modes for incomplete setup and an enrolled automatic Host. Both require the explicit WIPE ALL confirmation. Earlier release assets remain unchanged.
 
 ## Install-test 26 licensing correction
 
@@ -258,7 +262,7 @@ Palworld and Space Engineers download/create engine fixes are included, but thei
 
 Space Engineers **Torch on Linux Wine**, rather than vanilla, reached `Game ready` in a fresh non-root, read-only sandbox. The immutable public runtime was pulled without registry credentials. Five Minecraft Java 1.21.1 recipes (vanilla, Paper, Fabric, Forge and NeoForge) retain their exact previous signatures. Real customer player connectivity, save/stop/restart, backup/restore and failure recovery remain to be tested. Palworld, Bedrock, vanilla SE and signed Windows distribution have separate pending requirements.
 
-Compatible Alpine PostgreSQL 17 updates preserve accounts, secrets, data and existing local provisioning catalog/trust/policy. Updating the panel does not silently update a Host Agent or replace its approved game policy. Fresh Hosts can explicitly approve the included six-target catalog; existing Hosts need their separate update and policy migration review. See [Torch controlled-test guide](docs/Torch-Wine-Controlled-Testing.md).
+Compatible Alpine PostgreSQL 17 updates preserve accounts, secrets, data and existing local provisioning catalog/trust/policy. Updating the panel does not silently update a Host Agent or replace its approved game policy. Fresh Hosts can explicitly approve the included six-target catalog; existing Hosts need their separate update and policy migration review. See [Torch controlled-test guide](../../docs/Torch-Wine-Controlled-Testing.md).
 
 ## Linux install
 
@@ -310,16 +314,16 @@ docker compose stop
 docker compose up -d
 ```
 
-## 2026-10-02 â€” Automatic non-root prerequisites
+## 2026-10-02 — Automatic non-root prerequisites
 install.sh now downloads rootless Docker 29.8.2 and Compose v2.39.4 automatically, starts the user service, and downloads/extracts missing Python, OpenSSL and iptables packages under the user's home using Debian/Ubuntu package sources without APT installation or sudo. It saves the Docker environment for subsequent logins and includes the TROA welcome/support/project message. System UID mapping helpers, assigned subordinate ID ranges, enabled user namespaces, package indexes and an active user systemd login must exist in the VM image; missing requirements are listed precisely. Unattended operation requires user lingering provisioned in that image. This is not a claim of zero host prerequisites or completed clean-VM acceptance.
 
 
 
-## 2026-10-02 â€” Dedicated service account
+## 2026-10-02 — Dedicated service account
 The explicit --prepare-account mode performs only administrator-owned account preparation: creates bifrost with its own group and initially locked password, checks UID and privileged memberships and sudo policy, protects its home and enables user lingering. It refuses an existing privileged account without altering its groups or grants. Set a login password with passwd bifrost and log in directly as bifrost. Normal installation now requires bifrost and rejects sudo/wheel/docker/lxd/incus-admin membership and discoverable sudo grants. Application installation and services remain non-root; administrator preparation does not install or run the application. Bash syntax checked; real VM account acceptance pending.
 
 
-## 2026-10-02 â€” Automated VM bootstrap (supersedes manual preparation)
+## 2026-10-02 — Automated VM bootstrap (supersedes manual preparation)
 Run the normal one-line installer as the current VM user. It requests administrator authentication using sudo, or su when sudo is unavailable/denied, prepares Debian/Ubuntu system prerequisites and nf_tables, creates/checks the non-privileged bifrost account, enables lingering and starts its user manager, then drops privileges with runuser and continues automatically. New service accounts have locked passwords; no passwd command or manual SSH switch is needed. The legacy --prepare-account option now invokes the same complete bootstrap. Existing installations and privileged account memberships remain fail-closed. Only host preparation is elevated; application setup/runtime remain non-root. Bash syntax passed; clean VM end-to-end acceptance pending.
 
 
@@ -346,7 +350,7 @@ Run the normal one-line installer as the current VM user. It requests administra
 
 2026-10-02: v0.1.0-installtest.4 customer UI includes five-step onboarding and redesigned License & privacy activation/disclosure/status panel with explicit connection and MFA errors. Licensing/consent gates preserved. No master configuration UI is distributed. Existing data preserved with --update; --reinstall requires typed WIPE and resets test data.
 
-## 2026-10-03 â€” Customer licensing setup
+## 2026-10-03 — Customer licensing setup
 
 - Fresh installs now offer an explicit optional licensing-connection step, with https://bifrost.therealmsofasgard.com/api as the suggested TROA endpoint. Supply the matching issuer public PEM file obtained through a trusted channel; no issuer private key or owner credential is needed or accepted. Skipping leaves management gated until licensing is configured.
 - Installer and updater validate the HTTPS root or /api URL and the issuer P-256 public key before replacing license settings. Invalid URLs, private keys, missing/oversized keys and wrong curves preserve the previous license URL/key. Other environment settings, including privacy-review fields, are preserved. This checks key type, not that the operator obtained the correct trusted issuer key.
@@ -367,7 +371,7 @@ Customer Compose mounts `config/provisioning-catalog.json` and `config/provision
 
 ## Documentation
 
-Use the [documentation index](docs/README.md) and [operator guide](docs/USER_GUIDE.md) for role selection, installation, enrollment, updates, and day-to-day operations. Check the release notes for the current testing-build boundaries.
+Use the [documentation index](../../docs/README.md) and [operator guide](../../docs/USER_GUIDE.md) for role selection, installation, enrollment, updates, and day-to-day operations. Check the release notes for the current testing-build boundaries.
 
 ## Committed Torch port changes
 

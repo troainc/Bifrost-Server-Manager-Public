@@ -1,5 +1,7 @@
 # Test 36 delivery and testing - October 22, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 The owner authorized the preserved-data master update and new customer testing package. The [Test 36 prerelease](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.36) is published, and all 28 application plus eight unchanged prerequisite files were anonymously downloaded and matched with their local verified hashes (33 ordinary downloads and three complete byte-range-assembled large archives). The existing Ed25519 identity signs all 26 application payloads, including the first-party Console ZIP. Both actual installer and updater verify the whole release. Prior releases remain immutable. No billing changes or paid service were used.
 
 Frozen application/Host source: `2490263a4e7e6a61f22c6f551b6a26414971c07e`; public packaging: `6b4bcf77a798e412b49e127ab656b628d79b8ff7`. Later documentation-only commits do not change these identities. Installer SHA-256: `96d5761e58f487e1a03d1fe39fb975d998e8baf3fbd8a5be52a5da375ffcaf7f`.

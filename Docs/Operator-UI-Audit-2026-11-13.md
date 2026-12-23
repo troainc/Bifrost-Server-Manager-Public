@@ -1,5 +1,7 @@
 # Customer interface audit — November 13, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 > Historical record: its 7.9/10 UI rating is withdrawn. Use [the comprehensive customer review](Deep-Interface-Audit-2026-11-13.md). Earlier automated passes did not establish consistent visual quality.
 
 This record concerns the shared-interface candidate now delivered in [Test 40](Test-40-Delivery-2026-11-13.md). The earlier Test 39 download remains unchanged. The public repository contains distribution tooling and compiled release assets; private application source and owner licensing authority are not copied here.

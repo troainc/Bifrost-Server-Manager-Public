@@ -1,5 +1,7 @@
 # Test 40 delivery — November 13, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 [Test 40](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.40) is published as the owner-authorized controlled testing prerelease. Publication does not apply an update to an existing installation. Previous releases remain unchanged; this is not stable/general-production promotion.
 
 Public PR 26 merged into `main` as `e8561996c04ba03d11cf642f1f827e1926b0076b`. Frozen public tooling is `514950478f257475eb2635b60976e80431d2185f`, matched application `96dafbca874da495bf9f51aaa48e14735afe97f3`. Both are retained in merged history. The private owner/issuer source and credentials remain excluded from customer artifacts.

@@ -1,5 +1,7 @@
 # Public core-manager candidate — verification and release boundary
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 November 14, 2026. The production target is the core manager; Gate stays opt-in experimental. This document supersedes the older 7.0 customer remediation judgment for the newly verified source, not for the still-published Test43 runtime.
 
 Shared application/harness source: `99b87e56a96ec0320687e6a12f4142b9f938edba`. Distribution scope: `15a39360ac8faf6a2a605d8a5343ec323ea56841`; prior numeric Node24.22.3+24.x installer admission remains included. Both candidates are locally committed on `codex/bifrost-production-core-20261114`. Public packaging contains no private application/issuer source. Customer UI is separately compiled shared application code.

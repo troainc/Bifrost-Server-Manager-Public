@@ -1,6 +1,6 @@
 # Recovery and key rotation
 
-All commands below are operator procedures for a future approved maintenance window. October 21 validation uses synthetic local fixtures only. Existing deployed keys, accounts, databases and customer machines are untouched.
+Use the helper shipped with the installed release and verify the retained checkpoint and recovery key before maintenance. This guide covers panel update recovery and key rotation. Game data and Host Agent recovery follow their own release procedures.
 
 ## Customer update recovery
 

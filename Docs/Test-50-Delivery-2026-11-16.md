@@ -1,5 +1,7 @@
 # Test50 public distribution
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Published November 16, 2026 as an immutable controlled-testing prerelease: [release and assets](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.50). All28 assets passed anonymous HTTPS size/SHA256 verification and both offline bootstrap signature verifiers. Older releases remain intact.
 
 The matching Debian/Ubuntu install and update commands are available through the existing [TROA Bifrost testing page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager). They verify the exact installer hash before execution. Install and panel-only update remain separate commands; the site has no wipe/reinstall controls. Updating the panel does not update an enrolled Host Agent, its locally approved policy or game software automatically.

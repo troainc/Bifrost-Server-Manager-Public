@@ -1,5 +1,7 @@
 # Test49 delivery and acceptance record
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 November 15,2026, New York. Owner-authorized delivery is complete; manual target acceptance remains open.
 
 - Private main `5d161f3ba11453ac115df543a8e99530be60451c` (PR101); frozen application/package provenance `cfed3fef65d7b2340886accbacd44d27bc17792a`.

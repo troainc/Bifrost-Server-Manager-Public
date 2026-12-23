@@ -1,5 +1,7 @@
 # Test44 published and verified — November 15, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Signed immutable [v0.1.0-installtest.44](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.44), release445826365, is published for owner manual acceptance. All25 anonymous HTTPS downloads match exact signed size/SHA-256. Both offline install/update verifiers pass; every older release asset remains intact. No stable promotion or installed customer update follows from publication.
 
 Frozen application3dcbdca16d843341e265a0c38d14a12be6a629f0/public packaging17d5ef26caf5f26a6750631d23ba6da3bfe2bbfa. Public main merged PR30 as17dabd38aa5d2f1a0c698fc623dc3232ee39a0fe. Later report/context commits change no executable or signed bytes.

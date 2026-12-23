@@ -1,3 +1,7 @@
+# Interface ecosystem review
+
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 > Test43 follow-up retains this visual system and scoped8.0/8.0 judgment. [Latest verification and first-visit/real-expiry correction](Test-43-Delivery-2026-11-14.md) distinguishes new checks from inherited unchanged-component evidence.
 
 # Test42 ecosystem interface review

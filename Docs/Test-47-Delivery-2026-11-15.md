@@ -1,5 +1,7 @@
 # Test47 delivered; readability follow-up required
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Signed immutable public v0.1.0-installtest.47 (release446444490) published23:31:14UTC; all25 anonymous HTTPS downloads match and both offline verifiers pass. Frozen applicationad1a03c /packagingbd7d65b; merged private mainf95be8b (PR99) and public903287d (PR33). Master deploymentp8cv9mw6vp4i4gu3moyjurct finished23:33:27UTC; six healthy services, original mounts,16 secret files, managed keys/branding,80 migration rows and protected identity fields retained. Three user security rows match except one increasing MFA replay counter, independently tied to one successful login audit event. HTTPS readiness/runtime/static JS/CSS and both exact original raster images pass.
 
 Website advanced concurrently to already deployedbb60d43. Preserve it, integrate the command delta, rerun509 units/95files, production build and types in capped Ubuntu. Merged PR137 is514f267 with tree identical to verifiedbf63f71 and only Bifrost constants/context changed againstbb60. Native deploymentr72cgbb0302jd1gv7selt632 finished23:39:54UTC. Four Debian/Ubuntu install/update commands, exact version/installer hash,401/200 password gate,no-store and absence of wipe controls pass. The earlier live-base471fdcb is not the final deployed site source. No private-source remote QA workaround was used.

@@ -1,3 +1,11 @@
+# Bifrost Server Manager changelog
+
+Use the [project README](README.md) for current installation instructions and [GitHub Releases](https://github.com/troainc/Bifrost-Server-Manager-Public/releases) for published assets. Historical entries describe the state of each version at the time of writing.
+
+## Documentation
+
+- Reorganized the public README, operator guides, release scope, and historical records. Added an overview of SteamCMD downloads and Workshop lookups.
+
 ## v0.1.0-alpha.56.29 - Valheim and Palworld (2026-12-22)
 
 This testing build includes Valheim 1.0.2 and Palworld 1.0.3 with the signed runtime 57 catalog. New Valheim passwords avoid option prefixes that can prevent a restart. Existing installations retain their worlds and runtime pins. Review recipe changes on each Host before use.

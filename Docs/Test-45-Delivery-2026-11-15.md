@@ -1,5 +1,7 @@
 # Test45 delivered — November 15, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 [Signed Test45 testing build](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.45) is published. All25 assets pass anonymous HTTPS size/SHA-256 verification, and both offline install/update signature verifiers pass. The [TROA tester page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager#testing-installation) now supplies matched Debian/Ubuntu fresh-install and panel-only update commands. Its password/origin/no-store safeguards and absence of wipe/reinstall controls remain.
 
 Installer SHA-256: `ad5fe4de0d6d6c58e1b502b351acd483c538effd81f9635689b8799d0cb37497`. Signed manifest SHA-256: `e568ccf5fb4d2443443f944b144b3f82515a95e4f6c78912e9825aaece079ae4`. Frozen public packaging: `9f573296f42c65f2a637ffdb9332ee77d8356e2d`; main code merge: `65c66698dea1f69798041c829224287bbb949f13` (PR31). Later documentation commits do not alter these immutable bytes.

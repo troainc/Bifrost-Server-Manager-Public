@@ -1,3 +1,7 @@
+# Customer interface audit
+
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 > Current verified continuation: [Test 41 interface review and rerating](Interface-Production-Review-2026-11-13.md). Historical candidate-only statements below apply to their stated earlier revisions.
 
 # Customer interface — comprehensive audit

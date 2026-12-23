@@ -1,5 +1,7 @@
 # Testing 6 image identity audit and repair
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 The installer successfully configures licensing and imports the images, then
 compares `docker image inspect --format '{{.Id}}'` to IMAGE-LOCK.json. The lock
 contains configuration digests produced by the packaging runner's classic image

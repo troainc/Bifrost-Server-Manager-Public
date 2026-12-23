@@ -1,5 +1,7 @@
 # Test 37 public testing release - October 22, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 The owner authorized the new immutable public package and the website's Debian/Ubuntu installation and panel update commands. [Test 37](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.37) is published as a testing prerelease. All 28 application assets were anonymously downloaded over verified HTTPS and matched exact local SHA-256 digests/sizes, including the full 225,456,987-byte customer archive. Previous releases and the separately signed prerequisite baseline remain unchanged. No customer machine, Host Agent or game server was updated by publication.
 
 Frozen application/Host source: `13726049cc3cc63022a45246e36c1f580740f4b5`. Public packaging source: `8c374782f086fdfaeda76cd875a1f8eee22a7bdb`. Installer SHA-256: `83d7eda77a4b1cfa4cefcdf6bdd53dce09d77fa993e43e1ed5cd2022bb08363f`. Linux Host archive SHA-256: `44665936ebe25fad218af9718037b968fc308da8ad2c5dc404eceeb97cbd66b7`. Existing Ed25519 signer identity is retained; both real installer and updater verify all 26 signed payloads and exact source/image identities.

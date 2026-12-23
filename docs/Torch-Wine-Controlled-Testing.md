@@ -1,14 +1,16 @@
-# Space Engineers Torch on Linux Wine: controlled testing
+# Space Engineers with Torch on Linux
 
-Use the matched **Test27** customer package and Linux Host on Debian12 or Ubuntu24.04LTS x86_64. This target runs Torch. Bifrost downloads the official anonymous Steam App298740 Windows depot and the exact hash-verified official Torch build into a verified server tree. A separate non-root, read-only Wine runtime runs them; worlds, settings, logs and Wine state live in writable instance files. The dependency image contains no game files, publisher signing key or Controller credentials.
+> This procedure records Test 27. Use the catalog and instructions for your [current release](../README.md#release-status).
+
+Use the matched **Test 27** customer package and Linux Host on Debian 12 or Ubuntu 24.04 LTS x86-64. This target runs Torch. Bifrost downloads the official anonymous Steam App 298740 Windows depot and the exact hash-verified official Torch build into a verified server tree. A separate non-root, read-only Wine runtime runs them; worlds, settings, logs and Wine state live in writable instance files. The dependency image contains no game files, publisher signing key or Controller credentials.
 
 ## Start a local game Host and Torch instance
 
 1. Run the distribution-specific fresh Instance installer. Root prepares OS prerequisites and separate panel/game-service accounts; services run as non-root. Wait for **Local Host prepared**, then open the printed panel URL.
 2. Select **Run independently**, create the initial administrator, finish MFA and current agreements, and activate licensing. Testing releases require a separate explicit authorization for disclosed license activation/check-ins. Analytics remains optional and off by default.
 3. In **Connect your hosts** or **Hosts**, choose **Set up local Host** and explicitly approve the bundled signed game catalog. Wait for an authenticated online heartbeat. This is local Host approval; it does not require a remote Controller pairing code. Instance installations managed by another Controller retain their separate pairing/acceptance flow.
-4. Open **Blueprints → Ready to install → Choose a host and install**, or **Game servers → Create instance**. Select **Space Engineers · Torch** and the compatible online Host. Review at least **6GiB RAM, 3CPUs and 20GiB free instance storage plus the 0.5GiB safety margin**. Leave additional resources/storage for the panel, dependency images, other games and backups. Prepared-package targets and incompatible/offline Hosts do not become executable choices.
-5. Choose the game UDP port and Steam UDP port. Defaults remain27016 and8766;2750 is an operator choice, not a global default. The selected game port is written consistently into Torch, the container and host binding. Review the game terms and placement before confirming creation.
+4. Open **Blueprints → Ready to install → Choose a host and install**, or **Game servers → Create instance**. Select **Space Engineers · Torch** and the compatible online Host. Review at least **6 GiB RAM, 3 CPUs, and an estimated 20 GiB of game storage plus 0.5 GiB of headroom**. Leave additional resources/storage for the panel, dependency images, other games and backups. Prepared-package targets and incompatible/offline Hosts do not become executable choices.
+5. Choose the game UDP port and Steam UDP port. The defaults are 27016 and 8766. Operators can choose a different available game port. The selected game port is written consistently into Torch, the container and host binding. Review the game terms and placement before confirming creation.
 6. Follow the installation job until it succeeds and the game is ready. Players use the game Host's reachable address and selected port. Internet play needs matching router/firewall rules; panel and licensing URLs do not carry player traffic. Test an actual player join and world persistence on your disposable server.
 
 ## Verified runtime and boundaries

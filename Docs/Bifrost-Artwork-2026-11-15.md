@@ -1,5 +1,7 @@
 # Original Bifrost winter artwork
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 The owner rejected the flat SVG treatment and requested intricate original raster artwork behind frosted glass cards. The two new images were generated with the built-in image tool, without an API key or paid API fallback. No TROA main-site artwork was used. The established frozen TROA logo and favicon remain separate canonical assets.
 
 The desktop scene and portrait companion use frozen black Norse stonework, engraved interlace, silver/glacier ice, restrained old gold, a Bifrost crossing and a distant Asgardian citadel. No interface or logo is baked into the background. Original PNG masters are preserved in the local ignored artwork folder; optimized WebP derivatives are the application assets.

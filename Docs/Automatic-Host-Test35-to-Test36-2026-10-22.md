@@ -1,5 +1,7 @@
 # Automatic enrolled Host: Test 35 to Test 36 correction
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 **Stopped tester follow-up:** the initial command below failed at Agent shutdown. The supplied diagnostic confirms the old Agent is now fully stopped with a timeout result; the game processes remain present. Use only the [explicit stopped-service recovery](Automatic-Host-Stopped-Recovery-Test36-2026-10-22.md), which retains data and does not repeat the stop operation. The earlier ordinary command is withdrawn for that state.
 
 The public tester completed the panel update to Test 36. The subsequent Host Agent step stopped before Agent replacement. Its rootless Podman probe hid the underlying error: the game account inherited /home/troa and could not traverse it. The tester diagnostic confirmed HOST_LAYOUT=automatic, PODMAN_EXIT=1 in the inherited directory, then true / PODMAN_EXIT=0 from /home/bifrost-games.

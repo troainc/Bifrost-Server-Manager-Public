@@ -1,31 +1,31 @@
-# Bifrost Server Manager — operator guide
+# Bifrost Server Manager operator guide
 
-## What Bifrost does
+## Choose a deployment role
 
-Bifrost separates the web Controller from the machines that run Space Engineers. The Controller hosts the panel, account and host administration, licensing configuration, and deployment coordination. A Host Agent runs on each enrolled game machine and gives the Controller a managed connection to that machine. A Blueprint describes an installable server layout; host enrollment by itself does not install a game.
+| Role | Use it when |
+| --- | --- |
+| **Controller** | You want a web panel that manages separately enrolled game Hosts |
+| **Standalone Instance** | You want the panel and a prepared local Host on the same Linux machine |
+| **Host only** | You already have a Controller and want to add a game machine |
 
-This repository currently publishes a customer testing release. Treat operating-system support and deployment behavior as release-specific, and use the current root [README](../README.md) and [release page](https://github.com/troainc/Bifrost-Server-Manager-Public/releases) as the authority.
+Choose the checksum-verified installer for your [published release](../README.md#release-status). The automatic Debian and Ubuntu x86-64 setup uses separate unprivileged accounts for panel and game services. A separately prepared Linux game Host needs the supported Node.js runtime, rootless Podman, and a working user systemd session. [Installation and prerequisites](../Docs/Standalone-Installation.md)
 
-## Choose a role and prerequisites
+## Set up the panel and Host
 
-- **Controller:** currently the automatic bootstrap targets Debian or Ubuntu on x86_64. It prepares the unprivileged `bifrost` service account and runs the application with rootless containers. Default panel port is 8443. HTTPS uses a generated self-signed certificate in the testing setup.
-- **Linux Instance Host:** requires Node.js 24 at `/usr/bin/node`, rootless Podman, and a systemd user manager for the regular game-operator account. The Controller installs the separate Host Agent package and enrolls it with a one-use code.
-- Other distributions and host configurations are compatibility candidates until tested against the exact published prerequisites. Do not infer support merely because the app itself runs in containers.
+1. Open the panel at the HTTPS address displayed by the installer. If the certificate is self-signed, verify its fingerprint through your server administration channel before trusting it.
+2. Create the first administrator, configure MFA, and store the recovery codes securely.
+3. For a standalone Instance, approve the prepared local Host in the browser. For a remote Host, generate a one-use enrollment code in the intended Controller and confirm the Host's request there.
+4. Wait until an authenticated heartbeat shows the Host online. Confirm that it has approved the signed catalog needed for the game.
 
-## First Controller install
+## Install a game
 
-Run the repository bootstrap as the VM operator and choose **Bifrost Controller** when prompted. The installer asks for the panel address and HTTPS port, checks downloads, generates configuration and credentials, and starts the panel. Create the first administrator in the browser. Use the public README's current bootstrap command because a release asset can contain an older installer than the repository branch.
+Open **Game blueprints**, choose the game and a compatible online Host, and review the proposed CPU, memory, storage, ports, and vendor requirements. Follow the specific job in **Activity**. Test the player connection at the Host address and the game's selected port after startup. Panel HTTPS and game traffic use separate endpoints.
 
-Before an update, read the release notes and preserve the application data directory. The documented update path backs up configuration and retains the database, credentials, public verification key, and license settings. Use the supported update option; do not remove the install directory or use reinstall as a recovery shortcut. If an update reports an identity mismatch, stop and follow the exact README recovery steps for that version.
+## Maintain an installation
 
-## Enroll an instance host
+- Review logs and job records for the affected Host or game before repeating a failed action.
+- Use the matched in-place updater for panel updates. Read the release notes first and retain the verified recovery checkpoint and its key.
+- Follow the release-specific procedure for Host Agent or game updates.
+- Confirm backups can be restored to an isolated environment before relying on them in daily operations.
 
-In the Controller, create a one-use host enrollment code. On the game machine, select **Linux Instance Host**, provide the Controller's HTTPS panel URL and the code, and follow the agent installer. The licensing service endpoint is not the Controller URL. Enrollment grants a host connection; review and apply a Blueprint separately to install a game service.
-
-## Routine operations
-
-From `~/.local/share/bifrost`, use the documented Compose commands to inspect service state, read recent logs, stop services, or start them again. In the panel, use the current Controller and host screens to manage administrators, hosts, and deployments. Keep host credentials private, restrict panel access, and record which Blueprint and release were used for each server.
-
-## Acceptance and support boundaries
-
-The repository's CI and installer checks are not proof of a clean production install. Validate a disposable VM first: install the Controller, create the first administrator, enroll a host, deploy a reviewed Blueprint, verify the game service, and test backup and recovery. Record the exact OS, release asset, commands, and logs. The Host Agent testing ZIP may be unsigned; verify its release checksums and follow the release's explicit instructions.
+[Recovery and key rotation](../Docs/Recovery-and-Key-Rotation.md) · [Release acceptance checklist](../Docs/Manual-Acceptance-Checklist.md)

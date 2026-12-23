@@ -1,5 +1,7 @@
 # Bifrost master and public instance: harsh UI/UX and release audit
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 November 15, 2026, New York. This assessment covers the actual master and customer application editions, including interaction states. The public repository is distribution tooling; the customer UI is compiled separately from the private application source. Gate remains opt-in experimental. Category scores are critical design judgments, not percentages of proven correctness or a guarantee against regressions.
 
 Test47 missed a basic requirement: licensing and other text could appear directly over detailed artwork. Its positive visual rating was not sufficient evidence. Test48 corrects shared content protection and notification behavior; Test49 completes browser-local AMP feedback and repairs actual multiline entry. This review supersedes earlier visual/readiness claims for the delivered builds. Final release identities and live receipts are in the matching delivery report.

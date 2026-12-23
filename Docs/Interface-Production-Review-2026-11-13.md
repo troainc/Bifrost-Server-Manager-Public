@@ -1,3 +1,7 @@
+# Interface production review
+
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 > Historical Test41 review. Its identity judgment was rejected by the owner and is superseded by [the canonical Test42 review](Interface-Ecosystem-Review-2026-11-13.md). Do not use this report as current visual acceptance.
 
 # Test 41 interface review and rerating

@@ -1,12 +1,12 @@
-# Supported candidate scope and acceptance
+# Supported release scope
 
-Updated November 24, 2026. The production target is the **core server manager**. The owner explicitly keeps Gate as an opt-in experimental preview; unfinished cross-world gameplay is excluded from the core production promise. This is a scope decision, not completion of Gate gameplay.
+Bifrost Server Manager is available for controlled testing on Debian and Ubuntu x86-64. The [release overview](../README.md#release-status) links the current prerelease. The signed catalog and compatible Host policy determine which games, runtime versions, and install actions are available.
 
-The delivered controlled-testing build is immutable Test 54; see [delivery and limits](Test-54-Storage-Recommendations-2026-11-23.md). It retains 22 signed download targets plus the separately signed SE2 private-package blueprint introduced in Test 51. This is not 471 executable recipes. Owner target/manual/player/soak acceptance and broader requested engineering remain. Existing Host policy approval is preserved; editing this repository does not update an installed Controller, Agent or game. Older releases remain immutable; Gate stays opt-in experimental.
+The [Test 54 release record](Test-54-Storage-Recommendations-2026-11-23.md) documents its 22 signed download targets and the SE2 private-package blueprint. Later release notes describe catalog changes. See the [native Linux game guide](Native-Survival-Install-Test-Package.md) for current Stationeers, Valheim, and Palworld packages and Host approval requirements.
 
-Current candidate evidence and category ratings: [Production core verification](Production-Core-2026-11-14.md). That candidate report does not promote the published commands.
+Gate is an opt-in experimental workspace. Cross-world gameplay, native Windows deployment, and broader game acceptance are outside the current Linux testing scope.
 
-## Two separate products
+## Deployment responsibilities
 
 | Deployment | Included responsibility | Excluded authority |
 |---|---|---|

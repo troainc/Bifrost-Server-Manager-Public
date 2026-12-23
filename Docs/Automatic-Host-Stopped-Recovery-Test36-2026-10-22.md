@@ -1,5 +1,7 @@
 # Test 36 Host: recover after the confirmed shutdown timeout
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 The tester's existing panel is already Test 36. The initial Host-only updater reached Agent shutdown but did not replace its service file. The supplied diagnostic reports a failed timeout with MainPID=0, ExecMainCode=1, ExecMainStatus=0, empty ControlGroup and Job, and TasksCurrent=[not set]. The process-name list still includes Torch.Server.exe and Wine; player/game health is not established by that list.
 
 The initial updater and systemd both used 90-second stop windows. The new source gives the stop subprocess 120 seconds and independently observes completion rather than treating only the command's exit result as authoritative. The exact remaining-child reason for the original systemd timeout has not been established from the supplied status fields.

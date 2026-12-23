@@ -1,3 +1,7 @@
+# Interface remediation
+
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 > October 22 follow-up: local continuous Console, Torch commands and server-side mod/plugin ZIP workflows now have separate implementation/evidence in [Live Console and Content](Live-Console-and-Content-2026-10-22.md). The historical snapshot/helper limits below describe the earlier candidate; actual game acceptance and delivery remain pending.
 
 # Local installation and UI follow-up — October 22, 2026

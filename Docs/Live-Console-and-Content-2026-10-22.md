@@ -1,5 +1,7 @@
 # Local Console and content candidate — October 22, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Unpublished local implementation. Published Test 35 installation assets and commands remain immutable. No live installation, master, accounts, worlds or volumes were changed by this work.
 
 The shared customer build now includes continuous bounded live output, explicit Torch command access, stopped-server Workshop world-file edits, and reviewed Torch ZIP installation with manifest/dependency/hash checks, retained originals and rollback. The three optional TROA Workshop mods remain choices; the game downloads Workshop content at its next start. Third-party ZIPs are correctly labeled unsigned. Registry/GUID downloads are not part of this ZIP workflow.

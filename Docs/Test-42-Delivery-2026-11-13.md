@@ -1,5 +1,7 @@
 # Test42 delivery and verified scope
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Frozen application: 13a3a2ac82e1f5a403c06cf16f471678454ed8bd.
 Frozen public packaging: 4f69b0c85af8b4da0e2014b14ada5d5594397735.
 Website runtime source: a9e5f318a3167ec8a9422683cd1d08191a5e1827.

@@ -1,5 +1,7 @@
 # Test46 delivered - November 15, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Test46 was deployed/published and its four TROA install/update commands verified at 2026-11-15T22:18:30.844667+00:00. The owner then rejected the flat SVG artwork and requested intricate original raster scenery with frosted glass; that correction is in progress as Test47. Do not treat the Test46 artwork as accepted or its historical design rating as current user approval.
 
 Runtime private main `1b84880c24b02d43004411c556843924d182306b` (PR98); public main `e66d51ded29c79d88b04cb56c139446fa255666f` (PR32); website master `2d46f45b008d2990d99d4e5e60bac6137c85168f` (PR136). Frozen sources `1d7ccb35368b15780f59ec6f5b352ecc50d480b6` / `b7798c3bb61465e7310aa4aca3a091b7d5b9dd2d`. [Signed Test46](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-installtest.46), release 446403423; all 25 anonymous downloads and both offline bootstrap verifiers match. Installer SHA-256 `2d110798a939a1ca09677c5b8d7753761daf612417472f28a20f609bcd29bbe3`; manifest `937136c39b422c90356678f70f853ec3af359c226326dd03d539ac77c48cb870`.

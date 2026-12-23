@@ -1,5 +1,7 @@
 # Game management candidate — November 15, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 These workflows are delivered in immutable Test45. [Current delivery and manual acceptance](Test-45-Delivery-2026-11-15.md). Older Test44 assets remain unchanged. The public repository distributes compiled software; application source is maintained separately and is not copied here.
 
 Both editions receive the same instance file explorer: expandable folder tree, breadcrumbs, file-type icons, multiple selection, keyboard navigation, context menus, rename/move, cut/paste, drag-and-drop, new folders, properties, bounded redacted previews, verified batch uploads and selected-item Trash/restore/permanent deletion. Organization requires an online capable Host, file/control permission and a reported stopped game. Linux moves preserve existing destinations atomically; interrupted changes retain explicit recovery state. Existing Hosts keep their supported listing and legacy upload controls until their Agent is updated.

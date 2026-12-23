@@ -1,10 +1,10 @@
-# Bifrost Server Manager - public commit index
+# Public commit history
 
 Reviewed 2026-11-30 through [`ee4d3b33a289`](https://github.com/troainc/Bifrost-Server-Manager-Public/commit/ee4d3b33a2893fc4493680937cb53d2dd601542c).
 
 290 commits reachable from the public default branch at that revision are listed below, including merge and documentation commits. Dates and subjects come from the public Git history. They are provenance records, not independent release or runtime-validation claims.
 
-The changelog reconciliation commit itself is the successor to this recorded head and cannot contain its own hash. Later updates should advance this explicit cutoff rather than claim this is a live feed.
+See the [main branch history](https://github.com/troainc/Bifrost-Server-Manager-Public/commits/main/) for newer commits.
 
 [Return to the changelog](CHANGELOG.md).
 

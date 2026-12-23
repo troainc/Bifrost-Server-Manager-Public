@@ -1,5 +1,7 @@
 # Test 54 — Recommended installation storage
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Test54 replaces the timed storage-test waiver with ordinary disk-space recommendations. Low or unreported game/image free space does not block a new installation. Setup and review show the recommended space and available capacity so the administrator can decide whether to continue. Existing signed recipe disk values remain unchanged and include planning headroom in the recommendation.
 
 There is no waiver setting, expiry, special instance ID or additional storage consent. Legacy Agent environment values are ignored. The Controller accepts bounded old heartbeat metadata during upgrades, discards it and never uses it to change authority or instance identity. Existing Agents must receive the matched compiled update to use advisory checks locally; panel updates alone do not update enrolled Agents.

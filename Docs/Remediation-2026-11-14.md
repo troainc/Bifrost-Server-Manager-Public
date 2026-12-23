@@ -1,5 +1,7 @@
 # Customer instance remediation and harsh audit — November 14, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Final: compiled-customer checks, selected rendered review and cleanup complete; production delivery and owner target acceptance remain pending. This supersedes historical 8.0 design judgments for the new candidate. The November 13 independent baseline was 4.5 overall; the new candidate judgment is 7.0. These are design/engineering judgments, not certification.
 
 This repository contains installer/distribution tooling. The customer UI and Controller are separately compiled from shared application source. Private application/issuer source, owner registry and signing secrets are excluded from customer distribution. Current source changes are local and unpublished. Existing immutable Test43 and all prior downloads remain unchanged; no installed Controller/Host/game or update timer was changed.

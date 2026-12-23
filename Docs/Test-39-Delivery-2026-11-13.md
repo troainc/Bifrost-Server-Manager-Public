@@ -1,5 +1,7 @@
 # Test 39 delivery — November 13, 2026
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 ## 2026-11-13 — Website handoff verified
 
 The live TROA Server Manager page now provides Test 39 Debian/Ubuntu fresh-install and panel-only in-place update commands behind its existing tester gate. The reset payload, wipe controls/hints and stale action-reason guidance are removed. Full hosted website units/build/typecheck and live command readback passed. The owner performs the actual public-server acceptance; no installation/update or game operation was applied here.

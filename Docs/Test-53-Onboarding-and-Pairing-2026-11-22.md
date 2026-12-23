@@ -1,5 +1,7 @@
 # Test 53: browser onboarding and preserved Host recovery
 
+> Historical record for the stated version. See the [current documentation](../docs/README.md) for installation guidance.
+
 Instance setup now has four essential stages: choose management, secure the
 administrator, activate the free license, and connect the game Host. Joining a
 fleet collects the Controller address and its fresh five-digit code together
