@@ -1,5 +1,11 @@
 # Release and verification records
 
+Independent administrators can review available releases in the panel. Fresh Debian 12 and Ubuntu 24.04 installations can install Docker and Compose with permission. Setup reuses current disclosure acceptance while keeping testing check-ins separate. Appearance settings now include workspace backgrounds, a header logo and text, and consistent dialog colors. The sidebar separates Documentation and Donate. Existing games and worlds are unchanged.
+
+## 2026-12-23 · Unpublished bootstrap candidate
+
+Fresh Debian 12 and Ubuntu 24.04.5 amd64 VMs passed the interactive package choice, masked system Docker checks, rootless Compose, signed Alpha 56.34 assets, local Host preparation, trusted HTTPS, first administrator, MFA and single-use recovery. All 16 focused installer tests passed. Removed the isolated lab. No release was signed or published.
+
 The Hosts list places connection status beside each name and shows panel versions and update progress in a separate shortcut. Open the Host for the full Agent version and heartbeat time. Search and status filters now update the visible totals. CPU, memory and disk readings, game recipes, ports and worlds are unchanged.
 
 A notice now tells you when an open tab needs reloading after a panel update. Reload existing tabs once to activate it. Hosts shows the installed panel and Agent versions separately. Update progress follows the current request. Selecting Integrations, Documentation, License management or Server files again returns to its starting view. Browser history protects unsaved changes in tracked forms. Overview shows the setup actions your account can use. This release keeps existing game recipes, ports and worlds.
@@ -10,11 +16,11 @@ The Game console sends native commands through a supported game input channel. C
 
 Bedrock now uses the game's local NetherNet server information when a matching TCP port is published. Supported Linux Minecraft servers can report measured ticks per second. The installer waits for Ubuntu and Debian package locks during automatic security updates.
 
-Use the documentation for the version installed on your system. The current customer testing release is **v0.1.0-alpha.56.34 - Host Inventory**.
+Use the documentation for the version installed on your system. The current customer testing release is **v0.1.0-alpha.56.35 - Independent Setup and Appearance**.
 
 | Record | Coverage |
 | --- | --- |
-| [Alpha 56.34 prerelease](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.34) | Published customer installer, release notes, and checksums |
+| [Alpha 56.35 prerelease](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.35) | Published customer installer, release notes, and checksums |
 | [Runtime 57](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.57) | Valheim and Palworld runtime and recipe revisions |
 | [Runtime 56](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-runtime.56) | Stationeers runtime and recipe revision |
 | [Test 54 verification](Docs/Test-54-Storage-Recommendations-2026-11-23.md) | Historical installer, storage guidance, and acceptance evidence |

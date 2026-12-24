@@ -8,6 +8,10 @@ Use the [project README](README.md) for current installation instructions and [G
 
 - Reorganized the public README, operator guides, release scope, and historical records. Added an overview of SteamCMD downloads and Workshop lookups.
 
+## v0.1.0-alpha.56.35 - Independent Setup and Appearance (2026-12-23)
+
+Independent administrators can review available releases in the panel. Fresh Debian 12 and Ubuntu 24.04 installations can install Docker and Compose with permission. Setup reuses current disclosure acceptance while keeping testing check-ins separate. Appearance settings now include workspace backgrounds, a header logo and text, and consistent dialog colors. The sidebar separates Documentation and Donate. Existing games and worlds are unchanged.
+
 ## v0.1.0-alpha.56.34 - Host Inventory (2026-12-23)
 
 The Hosts list places connection status beside each name and shows panel versions and update progress in a separate shortcut. Open the Host for the full Agent version and heartbeat time. Search and status filters now update the visible totals. CPU, memory and disk readings, game recipes, ports and worlds are unchanged.

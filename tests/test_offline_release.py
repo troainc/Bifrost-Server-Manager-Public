@@ -69,8 +69,7 @@ class OfflineRelease(unittest.TestCase):
             block=source[start:source.index(delimiter,start)]
             home=self.root/'prerequisite-home';home.mkdir(exist_ok=True)
             sentinel=home/'unexpected-download'
-            helper=source[source.index('prepare_testing_prerequisites() {'):source.index('bootstrap_prerequisites() {')]
-            harness='set -Eeuo pipefail\nfail(){ echo "$*" >&2;exit 2; }\ncommand(){ return 1; }\ndocker(){ return 1; }\nfetch(){ touch "$HOME/unexpected-download"; }\nfetch_release_asset(){ touch "$HOME/unexpected-download"; }\n'+helper+block
+            harness='set -Eeuo pipefail\nfail(){ echo "$*" >&2;exit 2; }\ncommand(){ return 1; }\ndocker(){ return 1; }\nfetch(){ touch "$HOME/unexpected-download"; }\nfetch_release_asset(){ touch "$HOME/unexpected-download"; }\n'+block
             result=subprocess.run(['bash','-c',harness],env={**os.environ,'HOME':str(home),'TMPDIR':str(self.root)},input='DECLINE\n',capture_output=True,text=True)
             self.assertNotEqual(result.returncode,0)
             self.assertRegex(result.stderr,'independently reviewed|independently reviewed, patched')

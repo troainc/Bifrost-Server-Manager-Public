@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.34
+VERSION=v0.1.0-alpha.56.35
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
 readonly RELEASE_SIGNER_SPKI_SHA256=1dba79e7a3d2608b42a5324089d4db548567999210ffbf3dd96ce5cb63a92e6a
@@ -135,26 +135,63 @@ fetch() {
   elif command -v wget >/dev/null; then wget --quiet --show-progress --output-document="$2" "$1";
   else fail 'This VM needs wget or curl.'; fi
 }
-prepare_testing_prerequisites() {
-  printf '\nThis testing release offers a separately signed Bifrost-maintained Docker/Compose security build.\n'
-  printf 'Independent security/source-license review and target-OS quota acceptance remain pending.\n'
-  printf 'Existing Docker tools, daemons and data will never be upgraded by this preparation.\n'
-  printf 'To accept this maintained build for testing only, type USE TEST PREREQUISITES: '
-  local answer stage
-  read -r answer || fail 'Testing prerequisite consent was not received.'
-  [[ "$answer" == 'USE TEST PREREQUISITES' ]] || fail 'Testing prerequisites were not accepted. Provision independently reviewed tools and rerun.'
-  stage=$(mktemp -d "$HOME/.local/share/bifrost-prerequisite-bootstrap.XXXXXX")
-  fetch_release_asset prepare-testing-prerequisites.py "$stage/prepare-testing-prerequisites.py"
-  fetch_release_asset verify-prerequisite-baseline.py "$stage/verify-prerequisite-baseline.py"
-  verify_signed_release "$stage" prepare-testing-prerequisites.py
-  python3 -B - "$stage" "$RELEASE_SIGNER_SPKI_SHA256" "$VERSION" <<'VERIFY_PREREQUISITE_HELPER_PY'
-import importlib.util,pathlib,sys
-root=pathlib.Path(sys.argv[1]);spec=importlib.util.spec_from_file_location('signed_verifier',root/'release-manifest.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-module.verify(root/'release-manifest.json',root/'release-manifest.sig',root/'release-signing-public.pem',sys.argv[2],sys.argv[3],{'verify-prerequisite-baseline.py':root/'verify-prerequisite-baseline.py'})
-VERIFY_PREREQUISITE_HELPER_PY
-  python3 -B "$stage/prepare-testing-prerequisites.py" --accept-testing-build || fail 'Testing prerequisite preparation failed; retained files were preserved for review.'
-  hash -r
-}
+# Fresh supported VMs only. Never replace an operator's existing container stack.
+prepare_docker_packages() (
+  local home="$1" os suite answer path scratch fingerprint source key
+  if command -v dockerd-rootless-setuptool.sh >/dev/null ||
+     [[ -x "$home/bin/dockerd-rootless-setuptool.sh" || -x "$home/.local/bin/dockerd-rootless-setuptool.sh" ]]; then
+    return 0
+  fi
+  os=$(. /etc/os-release; printf '%s' "$ID")
+  suite=$(. /etc/os-release; printf '%s' "$VERSION_CODENAME")
+  case "$os:$suite:$(dpkg --print-architecture)" in
+    debian:bookworm:amd64|ubuntu:noble:amd64) ;;
+    *) fail 'Automatic Docker setup needs Debian 12 or Ubuntu 24.04 on amd64. Provision rootless Docker and Compose first.' ;;
+  esac
+  for path in docker dockerd docker-compose containerd runc podman; do
+    if command -v "$path" >/dev/null; then fail "Existing $path detected. Keep this runtime and have the administrator provide rootless Docker and Compose."; fi
+  done
+  for path in /var/lib/docker /var/lib/containerd /etc/docker /run/docker.sock "$home/.local/share/docker" "$home/.local/share/bifrost" "$home/bin/docker" "$home/.local/bin/docker"; do
+    [[ ! -e "$path" && ! -L "$path" ]] || fail "Existing data at $path. No runtime changes made. Check the existing installation."
+  done
+  source=/etc/apt/sources.list.d/bifrost-docker.sources
+  key=/etc/apt/keyrings/bifrost-docker.asc
+  for path in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+    if [[ "$path" != "$source" && -f "$path" ]] && grep -Fq 'download.docker.com' "$path"; then
+      fail "Docker already has a package source at $path. Ask your administrator to complete the rootless Docker installation."
+    fi
+  done
+  printf '\nBifrost needs rootless Docker and Compose on this dedicated VM.\n'
+  printf 'Add Docker’s signed %s package source, install Docker Engine, rootless tools and Compose, and keep the system Docker service and socket masked.\n' "$suite"
+  printf 'The panel runs as bifrost. No user is added to the docker group.\n'
+  read -r -p 'Install Docker and Compose on this VM? [y/N] ' answer </dev/tty || fail 'No Docker setup choice received.'
+  [[ "$answer" == y || "$answer" == Y ]] || fail 'Docker setup declined. Install rootless Docker and Compose before retrying.'
+  run_task 'Prepare package verification' env DEBIAN_FRONTEND=noninteractive apt-get -q --no-remove install -y gpg slirp4netns fuse-overlayfs
+  scratch=$(mktemp -d)
+  trap 'rm -rf -- "$scratch"' EXIT
+  curl --proto '=https' -fsS --connect-timeout 15 --max-time 90 --retry 3 --max-filesize 65536 "https://download.docker.com/linux/$os/gpg" -o "$scratch/key"
+  fingerprint=$(gpg --homedir "$scratch" --batch --show-keys --with-colons "$scratch/key" | awk -F: '$1=="pub"{p=1;next} p && $1=="fpr"{print $10;p=0}')
+  [[ "$fingerprint" == 9DC858229FC7DD38854AE2D88D81803C0EBFCD88 ]] || fail 'Unexpected Docker signing key. The package source was not added.'
+  printf '%s\n' 'Types: deb' "URIs: https://download.docker.com/linux/$os" "Suites: $suite" 'Components: stable' 'Architectures: amd64' "Signed-By: $key" >"$scratch/source"
+  for path in "$key" "$source"; do
+    local input="$scratch/key"
+    if [[ "$path" == "$source" ]]; then input="$scratch/source"; fi
+    [[ ! -L "$path" ]] || fail "Refusing a link at $path."
+    if [[ -e "$path" ]]; then
+      cmp -s "$input" "$path" || fail "Existing $path differs. Review the source before retrying."
+    else
+      install -m 0644 "$input" "$path"
+    fi
+  done
+  run_task 'Verify Docker package index' apt-get -q -o APT::Update::Error-Mode=any update
+  systemctl mask docker.service docker.socket
+  run_task 'Install Docker and Compose for rootless use' env DEBIAN_FRONTEND=noninteractive apt-get -q --no-remove -o DPkg::Lock::Timeout=600 install -y docker-ce docker-ce-cli containerd.io docker-ce-rootless-extras docker-compose-plugin
+  for path in docker.service docker.socket; do
+    [[ "$(systemctl is-enabled "$path" || true)" == masked ]] && ! systemctl is-active --quiet "$path" || fail "Check $path. System Docker must remain inactive."
+  done
+  command -v dockerd-rootless-setuptool.sh >/dev/null && docker compose version || fail 'Docker setup incomplete. Check the package installation before retrying.'
+)
+
 bootstrap_prerequisites() {
   export PATH="$HOME/.local/bin:$HOME/bin:$PATH:/usr/sbin:/sbin"
   local account uid tool file missing=()
@@ -204,7 +241,7 @@ bootstrap_prerequisites() {
   [[ -d "$XDG_RUNTIME_DIR" && -w "$XDG_RUNTIME_DIR" ]] || fail 'Your login session has no writable runtime directory. Log out and log in directly.'
   if ! command -v dockerd-rootless-setuptool.sh >/dev/null; then
     mkdir -p -m 0700 "$HOME/.local/share"
-    prepare_testing_prerequisites
+    fail 'Have the VM administrator install independently reviewed rootless Docker and Compose before retrying.'
   fi
   export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
   if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns && $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]; then
@@ -622,6 +659,7 @@ automated_bootstrap() {
   if [[ "${BIFROST_INSTALL_ROLE:-controller}" == instance && -e /home/bifrost-games/.config/bifrost-host-agent/host-agent.json ]]; then fail 'An automatic local Host already exists. Preserve its credentials and games; use the update/recovery path instead of wiping its panel.'; fi
   local uid account_home copied
   uid=$(id -u bifrost); account_home=$(getent passwd bifrost | cut -d: -f6)
+  prepare_docker_packages "$account_home"
   if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns && $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]; then
     [[ "$account_home" == /home/bifrost ]] || fail 'The rootlesskit AppArmor profile requires the managed /home/bifrost account.'
     command -v apparmor_parser >/dev/null || run_task 'Install Ubuntu AppArmor profile tools' env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 -q install -y apparmor
@@ -962,6 +1000,7 @@ else
   printf 'License configuration skipped. You can configure it later with the updater; game management remains gated.\n'
 fi
 
+if [[ "${BIFROST_INSTALL_ADVANCED:-0}" == 1 ]]; then
 printf '\nThis is a testing release. Deployment review remains pending. You can authorize license testing here or later in the browser License & privacy page.\n'
 read -r -p 'Enable license testing before completing your local review? [y/N, Enter keeps setting]: ' test_intake </dev/tty
 case "$test_intake" in
@@ -976,6 +1015,9 @@ TEST_INTAKE_PY
   '') ;;
   *) fail 'Answer y or n for testing intake.';;
 esac
+else
+  printf 'Review licensing and any testing check-ins in the browser during activation.\n'
+fi
 run_task 'Load verified application images' docker load --input "$INSTALL_DIR/customer-images.tar"
 python3 - "$INSTALL_DIR/customer-images.tar" "$INSTALL_DIR/IMAGE-LOCK.json" <<'IMAGE_IDENTITY_PY'
 """Verify Docker image identity against the checksummed release archive.

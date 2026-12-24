@@ -1,5 +1,11 @@
 # Distribution scope and release context
 
+Independent administrators can review available releases in the panel. Fresh Debian 12 and Ubuntu 24.04 installations can install Docker and Compose with permission. Setup reuses current disclosure acceptance while keeping testing check-ins separate. Appearance settings now include workspace backgrounds, a header logo and text, and consistent dialog colors. The sidebar separates Documentation and Donate. Existing games and worlds are unchanged.
+
+## Local installer candidate
+
+The dedicated Debian 12 and Ubuntu 24.04 VM path offers opt-in signed Docker packages and starts a rootless Compose project. The published v0.1.0-alpha.56.34 installer and signed assets are unchanged. Use the [standalone guide](Docs/Standalone-Installation.md) to distinguish the paths.
+
 The Hosts list places connection status beside each name and shows panel versions and update progress in a separate shortcut. Open the Host for the full Agent version and heartbeat time. Search and status filters now update the visible totals. CPU, memory and disk readings, game recipes, ports and worlds are unchanged.
 
 A notice now tells you when an open tab needs reloading after a panel update. Reload existing tabs once to activate it. Hosts shows the installed panel and Agent versions separately. Update progress follows the current request. Selecting Integrations, Documentation, License management or Server files again returns to its starting view. Browser history protects unsaved changes in tracked forms. Overview shows the setup actions your account can use. This release keeps existing game recipes, ports and worlds.
@@ -10,7 +16,7 @@ The Game console sends native commands through a supported game input channel. C
 
 Bedrock now uses the game's local NetherNet server information when a matching TCP port is published. Supported Linux Minecraft servers can report measured ticks per second. The installer waits for Ubuntu and Debian package locks during automatic security updates.
 
-The public repository contains Bifrost installers, deployment templates, release metadata, and operator guides. The current metadata identifies **v0.1.0-alpha.56.34 - Host Inventory**, which is also available as a controlled-testing prerelease.
+The public repository contains Bifrost installers, deployment templates, release metadata, and operator guides. The current metadata identifies **v0.1.0-alpha.56.35 - Independent Setup and Appearance**, which is also available as a controlled-testing prerelease.
 
 | Record | Purpose |
 | --- | --- |

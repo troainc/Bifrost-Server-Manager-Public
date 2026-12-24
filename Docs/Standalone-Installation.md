@@ -4,6 +4,17 @@ Use Debian or Ubuntu x86-64 with systemd. Open the [published release](../README
 
 The bootstrap uses administrator access to prepare approved prerequisites. The panel runs as `bifrost` in rootless Docker. Game services run separately as `bifrost-games` in rootless Podman.
 
+## Docker and Compose on a dedicated VM
+
+**Published Alpha 56.34** needs a working rootless Docker installation with the Compose plugin. The separate testing prerequisite bundle has expired. Stop if its verification fails. Leave signature verification and the system clock intact. An administrator can prepare the tools from Docker’s official [Debian](https://docs.docker.com/engine/install/debian/) or [Ubuntu](https://docs.docker.com/engine/install/ubuntu/) repository following its [rootless guidance](https://docs.docker.com/engine/security/rootless/).
+
+**Alpha 56.35 guided installation.** The steps below apply only when the installer offers this prompt.
+
+1. Start with a dedicated Debian 12 or Ubuntu 24.04 amd64 VM. Use the verified release installer with `--instance`. It manages the Compose project, certificates, service accounts and protected configuration.
+2. At **Install Docker and Compose on this VM? [y/N]**, review the package changes. Type `y` and press Enter to allow Docker’s signed repository and packages. Enter alone declines. The system Docker service and socket stay masked. Bifrost uses its own rootless daemon.
+3. If it detects existing runtime data or another package source, stop and review the message. Preserve existing containers and files. Ask your administrator to provide rootless tools or use a clean VM.
+4. Wait for **Prerequisites ready**, **Panel services healthy**, **Local Host prepared** and finally **Installation ready for browser setup**. Open the HTTPS address it prints. Normal installation asks about license testing in the browser. A changed installation disclosure still needs review.
+
 ## Independent standalone machine
 
 1. Install with `--instance`. Keep the terminal open through **Local Host prepared**. Default panel HTTPS is `https://YOUR-HOST:8443/install`. Verify the server's generated public certificate before trusting it in a browser.
