@@ -1,5 +1,10 @@
 # Release and verification records
 
+## v0.1.0-alpha.56.39 - Settings and Notifications (2026-12-24)
+
+Save configuration changes explicitly, including edits to existing Discord connections. Failed saves keep edits available for retry. Background refresh failures share one reconnecting notice that clears on recovery.
+
+
 ## v0.1.0-alpha.56.38 - Fleet and Appearance (2026-12-24)
 
 Choose a custom accent color, adjust card transparency and select a Fleet overview banner. Browse older activity, notifications and backups. Panel and Host Agent versions are shown separately. With the matching Linux Host Agent, verified stopped games release CPU and memory while retaining ports and slots. Administrators can archive stopped games to release ports and slots. Files stay on the Host and recovery requires Host access.
