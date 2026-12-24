@@ -8,6 +8,10 @@ Use the [project README](README.md) for current installation instructions and [G
 
 - Reorganized the public README, operator guides, release scope, and historical records. Added an overview of SteamCMD downloads and Workshop lookups.
 
+## v0.1.0-alpha.56.38 - Fleet and Appearance (2026-12-24)
+
+Choose a custom accent color, adjust card transparency and select a Fleet overview banner. Browse older activity, notifications and backups. Panel and Host Agent versions are shown separately. With the matching Linux Host Agent, verified stopped games release CPU and memory while retaining ports and slots. Administrators can archive stopped games to release ports and slots. Files stay on the Host and recovery requires Host access.
+
 ## v0.1.0-alpha.56.37 - Panel Appearance (2026-12-24)
 
 Choose a color theme, edit the header title and subtitle, or upload a logo in Settings > Appearance. The frozen TROA helm is the default. Workspace images are optional and sign-in uses a plain background. Hosts, installation progress and footers have clearer spacing. Existing games, worlds and Host Agents are unchanged.
