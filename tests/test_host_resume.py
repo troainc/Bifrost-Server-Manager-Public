@@ -10,11 +10,11 @@ SCRIPT = (ROOT / 'install.sh').read_text()
 
 class HostResume(unittest.TestCase):
     def run_resume(self, uid):
-        start = SCRIPT.index('prepare_automatic_instance_host() {')
+        start = SCRIPT.index('prepare_automatic_instance_host() (')
         end = SCRIPT.index('  local game=', start)
         # Execute the actual root check and PATH normalization, then stop
         # before account, policy, file, network or systemd mutations.
-        prepare = SCRIPT[start:end] + '  printf "prepared:%s:%s\\n" "$PATH" "$PWD"\n}\n'
+        prepare = SCRIPT[start:end] + '  printf "prepared:%s:%s\\n" "$PATH" "$PWD"\n)\nenable_local_agent_updates(){ :; }\n'
         start = SCRIPT.index('if [[ "${1:-}" == --resume-local-host ]]; then')
         end = SCRIPT.index('HOST_FLAGS=()', start)
         recovery = SCRIPT[start:end]

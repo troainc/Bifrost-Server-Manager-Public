@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.39
+VERSION=v0.1.0-alpha.56.40
 # BIFROST_UNATTENDED_UPDATE=1
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
@@ -526,11 +526,43 @@ if [[ ! -e secrets/local-host-bootstrap.json ]]; then printf '{"enabled":false}\
 [[ ! -L "$root/panel-updater" ]] || fail 'Unsafe linked panel updater directory.'
 install -d -m 0755 "$root/panel-updater"
 cp "$scratch/package/compose.yaml" compose.yaml
+# Refresh the bundled catalog as part of the checkpointed release. Explicit
+# operator catalog or trust changes remain in effect.
+refresh_catalog=$(python3 - config "$scratch/package/config" <<'BUNDLED_CATALOG'
+import base64, hashlib, json, pathlib, sys
+current, candidate = map(pathlib.Path, sys.argv[1:])
+fields = {'provisioning-catalog.json': 'catalogSha256', 'provisioning-trust.json': 'trustSha256'}
+
+def files_match(folder):
+    try:
+        manifest = folder / 'catalog-release.json'
+        if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 65536:
+            return False
+        envelope = json.loads(manifest.read_bytes())
+        payload = envelope["signedPayload"]
+        data = json.loads(base64.b64decode(payload + "=" * (-len(payload) % 4), altchars=b"-_", validate=True))
+        for name, field in fields.items():
+            path = folder / name
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > 8 * 1024**2:
+                return False
+            if hashlib.sha256(path.read_bytes()).hexdigest() != data.get(field):
+                return False
+        return True
+    except (OSError, ValueError, AttributeError, TypeError, KeyError):
+        return False
+
+print('yes' if files_match(current) and files_match(candidate) else 'no')
+BUNDLED_CATALOG
+)
 for file in "$scratch/package/config"/*; do
   name=$(basename "$file")
   [[ "$name" != license-signing-public.pem || ! -s config/license-signing-public.pem ]] || continue
   # Local executable Blueprint approvals are preserved across releases.
-  [[ "$name" != provisioning-catalog.json && "$name" != provisioning-trust.json || ! -e "config/$name" ]] || continue
+  case "$name" in
+    provisioning-catalog.json|provisioning-trust.json|catalog-release.json)
+      [[ "$refresh_catalog" == yes || ! -e "config/$name" ]] || continue
+      ;;
+  esac
   cp "$file" "config/$name"
 done
 # Install only fixed-name updater support from the authenticated bundle.
@@ -600,5 +632,5 @@ checkpoint=''
 if [[ -f "$scratch/package/scripts/local-panel-updates.py" ]]; then
   python3 -B "$root/scripts/local-panel-updates.py" upgrade || printf 'Panel update service unavailable. Use the manual update command until it is configured.\n' >&2
 fi
-ui_step 'UPDATE COMPLETE' 'Refresh your browser to see the latest panel.'
+ui_step 'UPDATE COMPLETE' 'The updated panel is ready.'
 printf '\nUpdated to %s. Your database, administrator and credentials were preserved.\nConfiguration backup: %s/%s\nLicense activation requires a reachable HTTPS licensing service and its matching public key.\n' "$VERSION" "$root" "$backup"

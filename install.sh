@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.39
+VERSION=v0.1.0-alpha.56.40
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
 readonly RELEASE_SIGNER_SPKI_SHA256=1dba79e7a3d2608b42a5324089d4db548567999210ffbf3dd96ce5cb63a92e6a
@@ -337,7 +337,7 @@ print('Verified matched Host package checksum.')
 MATCHED_HOST_CHECKSUM_PY
 }
 
-prepare_automatic_instance_host() {
+prepare_automatic_instance_host() (
   [[ $(id -u) -eq 0 ]] || fail 'Local Host preparation requires the initial VM administrator.'
   # A non-login su session can retain the ordinary user's PATH. Both fresh
   # preparation and recovery need administrator tools such as visudo/useradd.
@@ -383,6 +383,7 @@ prepare_automatic_instance_host() {
   [[ -S "/run/user/$game_uid/bus" ]] || fail 'Game-account user session failed to start.'
   node_root=/opt/bifrost-node-v24.22.3
   stage=$(mktemp -d /tmp/bifrost-auto-host.XXXXXX)
+  trap '[[ "$stage" == /tmp/bifrost-auto-host.* && -d "$stage" && ! -L "$stage" && $(stat -c %u "$stage") -eq 0 ]] && rm -rf -- "$stage" || true' EXIT
   chmod 0755 "$stage"
   if [[ ! -e "$node_root" ]]; then
     [[ $enrolled == false ]] || fail 'The enrolled local Host runtime is missing.'
@@ -577,7 +578,20 @@ UNIT
       fail 'Drain and reconcile local Host jobs before upgrading.'
     for unit in "${units[@]}"; do "${as_game[@]}" cat "$unit_dir/$unit" > "$stage/previous-$unit"; done
     if "${as_game[@]}" systemctl --user is-active --quiet bifrost-host-agent.service; then previously_active=true; fi
-    "${as_game[@]}" systemctl --user stop bifrost-host-agent.service
+    if [[ ${BIFROST_PREJOIN_FOLLOW:-0} == 1 && $previously_active != true ]]; then
+      fail 'The enrolled Agent must be running before a panel-managed upgrade.'
+    fi
+    if [[ ${BIFROST_PREJOIN_FOLLOW:-0} == 1 ]]; then
+      if ! "${as_game[@]}" "$node_root/bin/node" "$package_root/dist/preflight-upgrade.js" "$config" --stop-if-idle; then
+        if ! "${as_game[@]}" systemctl --user is-active --quiet bifrost-host-agent.service; then
+          "${as_game[@]}" systemctl --user start bifrost-host-agent.service ||
+            fail 'The previous local Agent could not restart. Review its service log.'
+        fi
+        fail 'The local Agent is busy or needs review. The watcher will check again.'
+      fi
+    else
+      "${as_game[@]}" systemctl --user stop bifrost-host-agent.service
+    fi
     if ! "${as_game[@]}" "$node_root/bin/node" "$package_root/dist/preflight-upgrade.js" "$config"; then
       if [[ $previously_active == true ]]; then "${as_game[@]}" systemctl --user start bifrost-host-agent.service; fi
       fail 'A local Host job started before shutdown. The previous Agent package and profiles were retained.'
@@ -621,6 +635,116 @@ UNIT
   rm -rf -- "$stage"
   exec {host_setup_lock}>&-
   ui_ok 'Local Host prepared. Complete licensing, then choose Set up local Host for independent management, or finish your chosen Controller connection.'
+)
+
+# Installed by the VM administrator. The watcher uses the existing signed Host
+# upgrade flow and can only request the version of the healthy local panel.
+enable_local_agent_updates() {
+  local source directory=/usr/lib/bifrost-local-agent-update
+  source=$(readlink -f "${BASH_SOURCE[0]}")
+  [[ ! -L "$directory" && ! -L "$directory/install.sh" && ! -L "$directory/version" ]] || fail 'Unsafe local updater path.'
+  for unit in bifrost-local-agent-update.service bifrost-local-agent-update.timer; do
+    [[ ! -L "/etc/systemd/system/$unit" ]] || fail 'Unsafe local updater service path.'
+  done
+  install -d -o root -g root -m 0755 "$directory"
+  install -o root -g root -m 0644 "$source" "$directory/install.sh"
+  printf '%s\n' "$VERSION" > "$directory/version"
+  chmod 0644 "$directory/version"
+  rm -f -- "$directory/retry"
+  install -o root -g root -m 0644 /dev/stdin /etc/systemd/system/bifrost-local-agent-update.service <<'UNIT'
+[Unit]
+Description=Match the local Bifrost Game Host Agent to the running panel
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/bin/bash /usr/lib/bifrost-local-agent-update/install.sh --follow-local-panel
+TimeoutStartSec=10min
+UMask=0077
+UNIT
+  install -o root -g root -m 0644 /dev/stdin /etc/systemd/system/bifrost-local-agent-update.timer <<'UNIT'
+[Unit]
+Description=Check the managed local Bifrost Agent after panel updates
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --now bifrost-local-agent-update.timer
+}
+
+follow_local_panel() {
+  [[ $(id -u) -eq 0 ]] || fail 'The local Agent watcher requires its installed system service.'
+  export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+  unset BIFROST_RELEASE_DIRECTORY DOCKER_HOST DOCKER_CONTEXT DOCKER_CONFIG
+  local panel_home panel_uid containers container running target previous timer_lock
+  local directory=/usr/lib/bifrost-local-agent-update
+  exec {timer_lock}>/run/bifrost-local-agent-update.lock
+  flock -n "$timer_lock" || return 0
+  [[ -f "$directory/version" && ! -L "$directory/version" ]] || fail 'Missing local Agent version record.'
+  previous=$(cat "$directory/version")
+  panel_home=$(getent passwd bifrost | cut -d: -f6)
+  panel_uid=$(id -u bifrost)
+  [[ "$panel_home" == /home/bifrost && "$panel_uid" -ne 0 ]] || fail 'The installed game Host requires the local panel account.'
+  [[ -S "/run/user/$panel_uid/docker.sock" ]] || return 0
+  local -a panel=(runuser -u bifrost -- env -i HOME="$panel_home" USER=bifrost PATH="$panel_home/.local/bin:/usr/bin:/bin" XDG_RUNTIME_DIR="/run/user/$panel_uid" DOCKER_HOST="unix:///run/user/$panel_uid/docker.sock")
+  # Both services must be running the same installer-managed release. Query
+  # the local rootless daemon as its owner and never source its environment.
+  local service image health release=''
+  for service in control-plane web; do
+    containers=$(timeout 15s "${panel[@]}" docker ps --filter "label=com.docker.compose.service=$service" \
+      --filter "label=com.docker.compose.project.working_dir=$panel_home/.local/share/bifrost" \
+      --filter health=healthy --format '{{.ID}}') || return 0
+    [[ "$containers" =~ ^[a-f0-9]{12}$ ]] || return 0
+    container=$containers
+    running=$(timeout 15s "${panel[@]}" docker inspect --format '{{.Config.Image}} {{.State.Health.Status}}' "$container") || return 0
+    read -r image health <<< "$running"
+    [[ "$health" == healthy && "$image" == bifrost/"$service":* ]] || return 0
+    target=${image#*:}
+    [[ -z "$release" || "$target" == "$release" ]] || return 0
+    release=$target
+  done
+  # Use the same release shape across components. A recovered panel cannot
+  # drive an automatic downgrade of the Agent.
+  python3 - "$previous" "$target" <<'AGENT_RELEASE_ORDER' || return 0
+import re, sys
+
+def version(value):
+    match = re.fullmatch(r'v([0-9]{1,4})\.([0-9]{1,4})\.([0-9]{1,4})(?:-(?:alpha|installtest)\.([0-9]{1,8})(?:\.([0-9]{1,8}))?)?', value)
+    if not match:
+        raise ValueError('Unsupported release')
+    major, minor, patch, prerelease, revision = match.groups()
+    return (int(major), int(minor), int(patch), prerelease is None, int(prerelease or 0), int(revision or 0))
+
+try:
+    upgrade = version(sys.argv[2]) > version(sys.argv[1])
+except ValueError:
+    upgrade = False
+raise SystemExit(0 if upgrade else 1)
+AGENT_RELEASE_ORDER
+  # Wait for the panel's checkpoint transaction to finish, including HTTPS.
+  timeout 15s "${panel[@]}" python3 - "$panel_home/.local/share/bifrost/update-journal.json" "$target" <<'COMPLETED_PANEL' || return 0
+import json, sys
+try:
+    with open(sys.argv[1], encoding='utf-8') as stream:
+        state = json.loads(stream.read(65537))
+    ready = state.get('phase') == 'complete' and state.get('candidate') == sys.argv[2]
+except (OSError, ValueError, AttributeError):
+    ready = False
+raise SystemExit(0 if ready else 1)
+COMPLETED_PANEL
+  [[ -f /home/bifrost-games/.config/bifrost-host-agent/host-agent.json ]] || return 0
+  # An interrupted upgrade must not be reported as completed.
+  touch "$directory/retry"
+  VERSION=$target BIFROST_PREJOIN_UPGRADE=1 BIFROST_PREJOIN_FOLLOW=1 prepare_automatic_instance_host
+  local record
+  record=$(mktemp "$directory/version.XXXXXX")
+  printf '%s\n' "$target" > "$record"
+  chmod 0644 "$record"
+  mv -T -- "$record" "$directory/version"
+  rm -f -- "$directory/retry"
 }
 
 automated_bootstrap() {
@@ -685,7 +809,10 @@ BIFROST_ROOTLESSKIT_APPARMOR
   [[ "$script" == "$copied" ]] || install -m 0700 -o bifrost -g "$(id -gn bifrost)" "$script" "$copied"
   printf '\nVM preparation complete. Continuing installation as bifrost (UID %s).\n' "$uid"
   runuser -u bifrost -- env -i BIFROST_INSTALL_ADVANCED="${BIFROST_INSTALL_ADVANCED:-0}" BIFROST_RELEASE_DIRECTORY="${BIFROST_RELEASE_DIRECTORY:-}" HOME="$account_home" USER=bifrost LOGNAME=bifrost PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin XDG_RUNTIME_DIR="/run/user/$uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" TERM="${TERM:-xterm}" BIFROST_REINSTALL="${BIFROST_REINSTALL:-0}" BIFROST_RESUME="${BIFROST_RESUME:-0}" BIFROST_INSTALL_ROLE="${BIFROST_INSTALL_ROLE:-controller}" bash "$copied"
-  if [[ "${BIFROST_INSTALL_ROLE:-controller}" == instance ]]; then prepare_automatic_instance_host; fi
+  if [[ "${BIFROST_INSTALL_ROLE:-controller}" == instance ]]; then
+    prepare_automatic_instance_host
+    enable_local_agent_updates
+  fi
   ui_step "INSTALLATION READY FOR BROWSER SETUP" "All selected terminal preparation is complete. Open the panel URL above; create your administrator, save MFA recovery codes, review licensing and approve the prepared Host."
   exit 0
 }
@@ -810,11 +937,17 @@ if [[ "${1:-}" == --update ]]; then
   exit 0
 fi
 [[ "${1:-}" != --help ]] || { echo 'Use --recover-panel as the existing bifrost account to recover a retained checkpoint. Use --verify-release /absolute/directory to verify every signed local artifact without installing. Set BIFROST_RELEASE_DIRECTORY to that physical local directory for unpublished testing; missing assets fail without network fallback. Docker/vendor prerequisites still need their normal sources. Run bash install.sh to choose Controller, standalone Instance node, or Hybrid. Pass --controller, --instance, or --hybrid; --host installs only an Agent for an existing Controller. Fresh amd64 Instances prepare an isolated Host. After licensing, independent setup authorizes it locally; a Controller join requires that Controller approval. Earlier/manual Installs can use --host --join-instance. --resume-local-host resumes interrupted fresh preparation as root, and --resume-local-host --upgrade updates that Instance VM’s local Agent. Existing independently installed Hosts can use --host --upgrade; revoked Hosts can use --host --upgrade --re-enroll.'; exit 0; }
+if [[ "${1:-}" == --follow-local-panel ]]; then
+  [[ $# -eq 1 ]] || fail 'The local Agent watcher accepts no arguments.'
+  follow_local_panel
+  exit 0
+fi
 if [[ "${1:-}" == --resume-local-host ]]; then
   [[ $(id -u) -eq 0 && ( $# -eq 1 || ( $# -eq 2 && "$2" == --upgrade ) ) ]] || fail 'Resume local Host preparation as the VM administrator. Use --upgrade to update the prepared local Agent while preserving its enrollment and games.'
   BIFROST_PREJOIN_UPGRADE=0; [[ ${2:-} != --upgrade ]] || BIFROST_PREJOIN_UPGRADE=1
   [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || fail 'Linux x86_64 is required.'
   prepare_automatic_instance_host
+  enable_local_agent_updates
   exit 0
 fi
 HOST_FLAGS=()

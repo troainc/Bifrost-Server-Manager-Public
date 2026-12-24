@@ -1,5 +1,10 @@
 # Release and verification records
 
+## v0.1.0-alpha.56.40 - Unified Updates (2026-12-24)
+
+Update Bifrost from Hosts. On prepared local machines the Agent and signed bundled blueprints follow the healthy panel when jobs are idle. Create game server opens installable blueprints. Archive keeps the world. Delete permanently removes a stopped server and its world, with an optional backup.
+
+
 ## v0.1.0-alpha.56.39 - Settings and Notifications (2026-12-24)
 
 Save configuration changes explicitly, including edits to existing Discord connections. Failed saves keep edits available for retry. Background refresh failures share one reconnecting notice that clears on recovery.

@@ -30,7 +30,7 @@ class MatchedHostChecksum(unittest.TestCase):
   result=self.check((root/'SHA256SUMS').read_bytes(),(root/'bifrost-linux-host-agent.zip').read_bytes())
   self.assertEqual(result.returncode,0,result.stderr)
  def test_signature_verification_still_precedes_the_checksum_reader(self):
-  body=SCRIPT.split('prepare_automatic_instance_host() {',1)[1]
+  body=SCRIPT.split('prepare_automatic_instance_host() (',1)[1]
   self.assertLess(body.index('verify_signed_release "$stage" host.zip'),body.index('verify_matched_host_checksum "$stage"'))
 
 if __name__=='__main__':unittest.main()

@@ -56,9 +56,16 @@ su -s /bin/bash -c 'cd /; games_uid=$(/usr/bin/id -u bifrost-games); /usr/sbin/r
 
 On Ubuntu, an administrator may use `sudo` for this OS/account invocation; that does not run the Agent itself as root. Use the same account environment with `journalctl --user -u bifrost-instance-setup.service -u bifrost-host-agent.service --no-pager -n 60` for diagnostics. Preserve secrets, receipts, ledgers and worlds. Never post credentials or full config files.
 
+### Update Bifrost and its local game Host
+
+Use **Hosts → your local Host → Updates**. Bifrost applies the selected signed release to the panel first. After the panel is healthy and the recovery checkpoint is complete, the installer-managed local Agent follows the same release when its jobs are idle. Bundled Blueprint catalogs follow the release. Custom catalog policies, existing game installations and worlds stay in place.
+
+For a local Host prepared by an earlier installer, use the verified installer from the new signed release once as the VM administrator. Run `sudo bash ./install.sh --resume-local-host --upgrade`, or run `bash ./install.sh --resume-local-host --upgrade` from a root shell. This upgrades the local Agent and enables follow-up updates. View `systemctl status bifrost-local-agent-update.timer` and `journalctl -u bifrost-local-agent-update.service` if the Agent is behind. Separately installed Host Agents have their own update schedule.
+
+
 Ubuntu 24.04 namespace restrictions are handled by a path-specific profile for `/home/bifrost/bin/rootlesskit`. Global AppArmor/sysctl protection remains enabled. A differing existing profile is preserved for administrator review. The bootstrap diagnoses unavailable rootless/user-systemd prerequisites instead of disabling protections.
 
-Use the matched updater for panel updates. Existing Host policy is not silently changed; enrolled Host upgrades need their supported preserved-state path. `--resume-local-host --upgrade` is only for prepared **unenrolled** automatic services. A full wipe is a separate destructive operation with review and `WIPE ALL`; ordinary reinstall is not a clean Host/database reset. See the public reset guide for incomplete versus enrolled setup. Bifrost does not provision hypervisor VMs; Windows public installation remains preview.
+Apply the same signed release to each component. A prepared local Host can enroll later or keep its current enrollment through an in-place upgrade. A full wipe is a separate destructive operation with review and `WIPE ALL`; ordinary reinstall is not a clean Host/database reset. See the public reset guide for incomplete versus enrolled setup. Bifrost does not provision hypervisor VMs; Windows public installation remains preview.
 
 ## Install from a verified local release bundle
 
