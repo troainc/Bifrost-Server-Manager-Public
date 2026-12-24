@@ -1,5 +1,10 @@
 # Release and verification records
 
+## v0.1.0-alpha.56.37 - Panel Appearance (2026-12-24)
+
+Choose a color theme, edit the header title and subtitle, or upload a logo in Settings > Appearance. The frozen TROA helm is the default. Workspace images are optional and sign-in uses a plain background. Hosts, installation progress and footers have clearer spacing. Existing games, worlds and Host Agents are unchanged.
+
+
 ## 2026-12-24 - Documentation follow-up
 
 Repaired punctuation and added the verified terminal update steps for older independent panels. The signed release and installer are unchanged.

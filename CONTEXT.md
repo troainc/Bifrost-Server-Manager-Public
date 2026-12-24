@@ -1,5 +1,10 @@
 # Distribution scope and release context
 
+## v0.1.0-alpha.56.37 - Panel Appearance (2026-12-24)
+
+Choose a color theme, edit the header title and subtitle, or upload a logo in Settings > Appearance. The frozen TROA helm is the default. Workspace images are optional and sign-in uses a plain background. Hosts, installation progress and footers have clearer spacing. Existing games, worlds and Host Agents are unchanged.
+
+
 ## v0.1.0-alpha.56.36 - Independent Host Updates
 
 Independent administrators can request a signed panel update from Hosts, confirm it with a fresh authenticator code and follow progress through the recovery checkpoint and restart. Notifications and the footer return to the same update. The installer fixes Debian 12 update compatibility. Earlier independent panels need one terminal upgrade to receive the new controls. Scheduled updates remain optional. Host Agents, games and worlds are unchanged.
