@@ -1,14 +1,35 @@
 # Independent, scheduled and linked panel updates
 
-## Independent Hosts button Â· candidate
+## Independent Hosts button in Alpha 56.36
 
 The published Alpha 56.34 and 56.35 installers predate this button. Use the existing manual panel update procedure to install the signed 56.36 release or later. Keep the release channel and installation directory unchanged. Use the manual fallback only when an update is not already running.
 
-On an independent Instance with the service installed, open **Hosts â†’ your local Host â†’ Panel updates**. Review the installed version, target and release notes. Save open work and back up important data. Choose **Update now**, enter a fresh six-digit administrator authenticator code and confirm. Wait through the recovery checkpoint, panel restart and health check. Reload the panel and confirm the new version and local Host. Check the recovery status before retrying a failed update.
+On an independent Instance with the service installed, open **Hosts → your local Host → Panel updates**. Review the installed version, target and release notes. Save open work and back up important data. Choose **Update now**, enter a fresh six-digit administrator authenticator code and confirm. Wait through the recovery checkpoint, panel restart and health check. Reload the panel and confirm the new version and local Host. Check the recovery status before retrying a failed update.
 
 The local listener runs as the panel service account. It checks the local panel about every 15 seconds for one administrator-approved request. It does not turn on unattended scheduling. The web service only has a read-only updater directory. An active request must match the current standalone Host, panel version, release channel and signed release. Pairing authority and the administrator account are checked again immediately before applying. A pending request expires after five minutes or a panel restart. Update progress is recorded separately from the signed release and automatic scheduling policies.
 
 For troubleshooting, run `systemctl --user status bifrost-local-panel-update.timer` as the panel account. To disable the listener, use `systemctl --user disable --now bifrost-local-panel-update.timer`. This stops future polls. Let any active update finish. The existing daily schedule and paired Controller each use their own separate authorization.
+
+## One-time upgrade from 56.34 or 56.35
+
+For an independent testing panel on the standard installation path, save your work and check your backup first. The panel briefly disconnects. On Debian 12 skip 56.35 and go directly to 56.36.
+
+1. Open a terminal on the server and run `sudo -iu bifrost`. Enter your Linux password if asked. If you already use the panel service account, stay in that shell.
+2. Run the following block as `bifrost`. It downloads the 56.36 installer, verifies the file, then starts the signed update.
+
+```bash
+(
+  set -eu
+  installer=$(mktemp)
+  trap 'rm -f -- "$installer"' EXIT
+  curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 https://github.com/troainc/Bifrost-Server-Manager-Public/releases/download/v0.1.0-alpha.56.36/install.sh -o "$installer"
+  printf '%s  %s\n' 26505c6db02a245d7849c43c67cae4e8e48f9cf7507974d3ca7eb63bf6dca9cf "$installer" | sha256sum -c -
+  bash "$installer" --update
+)
+```
+
+3. Look for `OK` from the checksum check. Press Enter at the license testing and Master license URL prompts to keep your existing settings. If verification or recovery fails, stop and review the error before retrying.
+4. When the update finishes, refresh the panel at the same address. Open **Hosts**, select the local Host and check **Panel updates**. Confirm version 56.36. **Update now** requires a newer eligible release.
 
 ## Existing installations
 
@@ -51,11 +72,11 @@ Release discovery follows up to five 100-release pages, bounding each response. 
 
 ## Checkpoints and release diagnostics
 
-After upgrading both sides to a release with checkpoint management, open **Hosts â†’ Instance panel updates** on the paired Controller. Existing local linked-update consent and the pinned Controller key are required. The Instance polls outbound about once a minute. The Controller never connects to the machine directly.
+After upgrading both sides to a release with checkpoint management, open **Hosts → Instance panel updates** on the paired Controller. Existing local linked-update consent and the pinned Controller key are required. The Instance polls outbound about once a minute. The Controller never connects to the machine directly.
 
 - **Check for updates** queues a fresh release check. The dialog distinguishes last contact from the last successful check and explains blocked checks. Checks normally reuse results for 15 minutes or 5 minutes after failure. Requesting a check bypasses the cache and leaves the active checkpoint set intact.
 - **Archive** verifies one selected checkpoint on the Instance, then moves its directory into `archived-update-backups` on the same filesystem. Only the active list and the number of archives in this directory are reported. Older manually escrowed folders are outside this count. The newest checkpoint and the one named by the recovery journal remain protected.
-- **Change retention** sets a local active limit of 2â€“10 (default 3). The next update verifies the oldest eligible checkpoints and archives enough of them to reserve one slot. Lowering the limit does not move anything immediately. Standalone installations can set the same integer in a private service-owned `checkpoint-retention.json` file under the installation root.
+- **Change retention** sets a local active limit of 2–10 (default 3). The next update verifies the oldest eligible checkpoints and archives enough of them to reserve one slot. Lowering the limit does not move anything immediately. Standalone installations can set the same integer in a private service-owned `checkpoint-retention.json` file under the installation root.
 - The Instance verifies the encrypted envelope HMAC and SHA-256 before and after each move. It refuses untrusted paths, conflicting archive names or an incomplete recovery journal. The archive preserves all files. It **does not free disk space** or replace an independent backup. Keep the recovery key separately escrowed. Restore, deletion and external backup transfers remain local operations.
 - Every request is scoped to the paired Instance, installed version and channel, signed, and expires after 15 minutes. Archive and retention requests require fresh administrator MFA. The Instance checks the expected policy before acting and rejects replayed requests. A missing receipt after an interruption requires checking the inventory before retrying.
 
@@ -75,7 +96,7 @@ On the Instance, the local Bifrost service account enables linked updates and su
 python3 "$HOME/.local/share/bifrost/scripts/linked-panel-updates.py" enable --channel testing --controller-key-id ed25519-sha256:<fingerprint>
 ```
 
-After the Instance checks in, open **Hosts â†’ [Instance name] â†’ Instance panel updates** on the parent Controller. Review both versions, choose **Request panel update**, then confirm with a fresh authenticator code. The Instance must find and verify the selected release on its configured channel. Watch the dialog for the result and check the new panel build on the Instance once it is healthy. The Host Agent and games use their existing lifecycle.
+After the Instance checks in, open **Hosts → [Instance name] → Instance panel updates** on the parent Controller. Review both versions, choose **Request panel update**, then confirm with a fresh authenticator code. The Instance must find and verify the selected release on its configured channel. Watch the dialog for the result and check the new panel build on the Instance once it is healthy. The Host Agent and games use their existing lifecycle.
 
 Run the same helper with `status` to check the Instance's local consent and last request receipt, or with `disable` to stop receiving requests. A panel restart can interrupt status delivery. The next check reports the saved result. If the local updater reports a failed or interrupted change, examine its journal and retained checkpoint before submitting a new request.
 

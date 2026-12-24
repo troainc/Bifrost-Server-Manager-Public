@@ -6,9 +6,9 @@ Independent administrators can request a signed panel update from Hosts, confirm
 
 Independent administrators can review available releases in the panel. Fresh Debian 12 and Ubuntu 24.04 installations can install Docker and Compose with permission. Setup reuses current disclosure acceptance while keeping testing check-ins separate. Appearance settings now include workspace backgrounds, a header logo and text, and consistent dialog colors. The sidebar separates Documentation and Donate. Existing games and worlds are unchanged.
 
-## Independent Host updates Â· local candidate Â· 2026-12-23
+## Independent Host updates · earlier local checks · 2026-12-23
 
-The candidate enables an unprivileged listener for one administrator-authorized update from Hosts. This is independent of the daily schedule and the linked Controller policy. Ship together with the matching panel and refresh distribution metadata and digests before signing. Alpha 56.34 and 56.35 need a terminal upgrade to the future release. The published 56.35 update script fails on Debian 12 Python builds without tarfile extraction filters. The candidate reuses the installerâ€™s validated regular-file copy.
+The candidate enables an unprivileged listener for one administrator-authorized update from Hosts. This is independent of the daily schedule and the linked Controller policy. Ship together with the matching panel and refresh distribution metadata and digests before signing. Alpha 56.34 and 56.35 need a terminal upgrade to the future release. The published 56.35 update script fails on Debian 12 Python builds without tarfile extraction filters. The candidate reuses the installer’s validated regular-file copy.
 
 ## Local installer candidate
 
