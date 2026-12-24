@@ -128,9 +128,15 @@ def record(root, event, *, state_file="automatic-update-status.json", **fields):
     print(json.dumps(entry), flush=True)
 
 
-def check(root, apply=False, *, linked=False, exact_target=None, before_apply=None):
+def check(root, apply=False, *, linked=False, exact_target=None, before_apply=None, local_request=None):
     policy_file = 'linked-update-policy.json' if linked else 'automatic-update-policy.json'
     state_file = 'linked-update-check.json' if linked else 'automatic-update-status.json'
+
+    if local_request is not None:
+        if (linked or not apply or not exact_target or not before_apply
+                or not re.fullmatch(r"[0-9a-f-]{36}", local_request[0])):
+            raise ValueError('An exact local request and confirmation are required.')
+        state_file = 'local-update-check.json'
 
     def status(event, **fields):
         record(root, event, state_file=state_file, **fields)
@@ -141,8 +147,13 @@ def check(root, apply=False, *, linked=False, exact_target=None, before_apply=No
     if journal.exists():
         if json.loads(protected(journal).read_text()).get('phase') not in ('complete', 'recovered'):
             raise ValueError('An interrupted update requires explicit local recovery before scheduling can continue.')
-    policy_path = protected(root / policy_file)
-    policy = json.loads(policy_path.read_text())
+    def read_policy():
+        if local_request is not None:
+            # One short-lived request, confirmed through the local panel below.
+            # Never enable or persist the separate automatic-update policy.
+            return {'enabled': True, 'channel': local_request[1]}
+        return json.loads(protected(root / policy_file).read_text())
+    policy = read_policy()
     if set(policy) != {'enabled', 'channel'} or policy['enabled'] is not True or policy['channel'] not in ('stable', 'testing'):
         raise ValueError('Automatic updates are not enabled by the local operator.')
     channel = policy['channel']
@@ -221,14 +232,17 @@ def check(root, apply=False, *, linked=False, exact_target=None, before_apply=No
         status('ready', installed=installed, target=target, channel=channel, signer=SIGNER)
         if not apply: return
         # Recheck local consent and installed identity immediately before mutation.
-        if json.loads(policy_path.read_text()) != policy or environment(root).get('BIFROST_VERSION') != installed:
+        if read_policy() != policy or environment(root).get('BIFROST_VERSION') != installed:
             raise ValueError('Update policy or installed version changed; update refused.')
         if before_apply is not None:
             before_apply(installed, target, channel)
-        if json.loads(policy_path.read_text()) != policy or environment(root).get('BIFROST_VERSION') != installed:
+        if read_policy() != policy or environment(root).get('BIFROST_VERSION') != installed:
             raise ValueError('Update policy or installed version changed; update refused.')
         status('started', installed=installed, target=target, channel=channel, signer=SIGNER)
         clean_env = {key: value for key, value in os.environ.items() if key not in ('BIFROST_RELEASE_DIRECTORY', 'BIFROST_UPDATE_LOCK_FD', 'BASH_ENV', 'ENV')}
+        clean_env.pop('BIFROST_LOCAL_UPDATE_ID', None)
+        if local_request is not None:
+            clean_env['BIFROST_LOCAL_UPDATE_ID'] = local_request[0]
         subprocess.run(['/bin/bash', str(stage / 'update.sh'), '--unattended', installed], cwd=root, env=clean_env, check=True, timeout=3600)
         if environment(root).get('BIFROST_VERSION') != target: raise ValueError('Installed version does not match the completed update.')
         status('completed', installed=installed, target=target, channel=channel, signer=SIGNER)

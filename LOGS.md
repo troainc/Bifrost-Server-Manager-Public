@@ -1,8 +1,16 @@
 # Release and verification records
 
+## v0.1.0-alpha.56.36 - Independent Host Updates
+
+Independent administrators can request a signed panel update from Hosts, confirm it with a fresh authenticator code and follow progress through the recovery checkpoint and restart. Notifications and the footer return to the same update. The installer fixes Debian 12 update compatibility. Earlier independent panels need one terminal upgrade to receive the new controls. Scheduled updates remain optional. Host Agents, games and worlds are unchanged.
+
 Independent administrators can review available releases in the panel. Fresh Debian 12 and Ubuntu 24.04 installations can install Docker and Compose with permission. Setup reuses current disclosure acceptance while keeping testing check-ins separate. Appearance settings now include workspace backgrounds, a header logo and text, and consistent dialog colors. The sidebar separates Documentation and Donate. Existing games and worlds are unchanged.
 
-## 2026-12-23 · Unpublished bootstrap candidate
+## Independent Host updates Â· local candidate Â· 2026-12-23
+
+60 Linux tests passed. With an isolated candidate listener and API on 56.34, Ubuntu 24.04 applied the published signed 56.35 update. Debian 12 rejected archive extraction before checkpointing. Rerunning the local candidate script against the unchanged signed package completed on Debian. Both verified HTTPS health, migrations, saved checkpoints, original administrator login with MFA, retained test Host and no scheduled policy. This was a pre-release rehearsal. Verify the final signed installer and upgrade on both systems before publishing.
+
+## 2026-12-23 Â· Unpublished bootstrap candidate
 
 Fresh Debian 12 and Ubuntu 24.04.5 amd64 VMs passed the interactive package choice, masked system Docker checks, rootless Compose, signed Alpha 56.34 assets, local Host preparation, trusted HTTPS, first administrator, MFA and single-use recovery. All 16 focused installer tests passed. Removed the isolated lab. No release was signed or published.
 

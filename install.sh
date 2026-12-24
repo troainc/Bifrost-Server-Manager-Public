@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.35
+VERSION=v0.1.0-alpha.56.36
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
 readonly RELEASE_SIGNER_SPKI_SHA256=1dba79e7a3d2608b42a5324089d4db548567999210ffbf3dd96ce5cb63a92e6a
@@ -1154,6 +1154,9 @@ ui_step '06 / 06   Bring your panel online' 'Waiting for the database, API and w
 cd "$INSTALL_DIR"
 docker compose config --quiet
 run_task 'Start and check all panel services' docker compose up -d --wait --wait-timeout 360
+if [[ "$BIFROST_INSTALL_ROLE" == instance ]]; then
+  python3 -B scripts/local-panel-updates.py configure || printf 'Panel update service unavailable. Use the manual update command until it is configured.\n' >&2
+fi
 ui_step 'PANEL SERVICES HEALTHY' 'The management services are healthy. If automatic local Host preparation was selected, wait for it to finish before browser setup.'
 printf '\n  Node role: %s\n' "$BIFROST_INSTALL_ROLE"
 if [[ "$BIFROST_INSTALL_ROLE" == instance || "$BIFROST_INSTALL_ROLE" == hybrid ]]; then

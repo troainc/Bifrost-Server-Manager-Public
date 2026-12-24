@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.35
+VERSION=v0.1.0-alpha.56.36
 # BIFROST_UNATTENDED_UPDATE=1
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
@@ -209,8 +209,14 @@ update_exit(){
 }
 trap update_exit EXIT
 
+report_local_progress(){
+  [[ "$unattended" == true && -n "${BIFROST_LOCAL_UPDATE_ID:-}" ]] || return 0
+  python3 -B "$root/scripts/local-panel-updates.py" stage "$BIFROST_LOCAL_UPDATE_ID" "$1" || true
+}
+
 report_linked_progress(){
   [[ "$unattended" == true ]] || return 0
+  if [[ -n "${BIFROST_LOCAL_UPDATE_ID:-}" ]]; then report_local_progress "$1"; return 0; fi
   # 56.17 validates the bridge schema strictly. Its bounded diagnostics reason
   # accepts these stage markers without exposing any new authorization surface.
   # The caller's authenticated applying receipt ties each marker to the update.
@@ -262,16 +268,25 @@ report_linked_progress verifying
 verify_signed_release "$scratch" "$bundle"
 (cd "$scratch" && grep -F "  $bundle" SHA256SUMS | sha256sum --check --status) || fail 'Package checksum failed.'
 python3 - "$scratch/$bundle" "$scratch/package" <<'PY'
-import pathlib,sys,tarfile
+import pathlib,sys,tarfile,shutil
 root=pathlib.Path(sys.argv[2]);root.mkdir(mode=0o700)
-with tarfile.open(sys.argv[1]) as archive:
+with tarfile.open(sys.argv[1],'r:gz') as archive:
     entries=archive.getmembers();seen=set();total=0
-    if not entries or len(entries)>1000:raise SystemExit('Invalid package')
+    if not entries or len(entries)>1000:raise SystemExit('Invalid package.')
     for entry in entries:
-        path=pathlib.PurePosixPath(entry.name);total+=entry.size;key=str(path).casefold()
-        if path.is_absolute() or '..' in path.parts or key in seen or not(entry.isfile() or entry.isdir()) or total>4*1024**3:raise SystemExit('Unsafe package')
+        path=pathlib.PurePosixPath(entry.name);key=str(path).casefold();total+=entry.size
+        if path.is_absolute() or '..' in path.parts or key in seen or not(entry.isfile() or entry.isdir()) or total>4*1024**3:raise SystemExit('Unsafe package.')
         seen.add(key)
-    archive.extractall(root,filter='data')
+    # Debian 12's Python may lack tarfile's filter argument. All entries were
+    # validated above; copy regular contents only into this new private tree,
+    # never materialize links, ownership, set-id bits or archive permissions.
+    for entry in entries:
+        target=root/pathlib.PurePosixPath(entry.name)
+        if entry.isdir():target.mkdir(mode=0o700,parents=True,exist_ok=True)
+        else:
+            target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            with archive.extractfile(entry) as source,target.open('xb') as output:shutil.copyfileobj(source,output,1024*1024)
+            target.chmod(0o600)
 PY
 
 recovery_helper="$scratch/package/scripts/update-recovery.py"
@@ -500,7 +515,8 @@ TEST_INTAKE_PY
 fi
 # The old panel bridge is down during the protected change window. The linked
 # updater sends its final receipt once the replacement panel is healthy.
-if [[ "$checkpoint_stage" == checkpointing ]]; then load_verified_images; fi
+report_local_progress checkpoint-saved
+if [[ "$checkpoint_stage" == checkpointing ]]; then report_local_progress loading-images; load_verified_images; fi
 cd "$root"
 backup="update-backups/$checkpoint"
 python3 "$recovery_helper" applying --root "$root" >/dev/null
@@ -527,6 +543,10 @@ if [[ -f "$scratch/package/scripts/automatic-panel-updates.py" ]]; then
   install -d -m 0700 "$root/scripts"
   [[ ! -L "$root/scripts" && ! -L "$root/scripts/automatic-panel-updates.py" ]] || fail 'Unsafe updater support path.'
   install -m 0600 "$scratch/package/scripts/automatic-panel-updates.py" "$root/scripts/automatic-panel-updates.py"
+fi
+if [[ -f "$scratch/package/scripts/local-panel-updates.py" ]]; then
+  [[ ! -L "$root/scripts" && ! -L "$root/scripts/local-panel-updates.py" ]] || fail 'Unsafe local updater path.'
+  install -m 0600 "$scratch/package/scripts/local-panel-updates.py" "$root/scripts/local-panel-updates.py"
 fi
 if [[ -f "$scratch/package/scripts/linked-panel-updates.py" ]]; then
   [[ ! -L "$root/scripts" && ! -L "$root/scripts/linked-panel-updates.py" ]] || fail 'Unsafe linked updater support path.'
@@ -573,8 +593,12 @@ LICENSE_SETUP_PY
 fi
 chmod 0644 config/license-signing-public.pem
 docker compose config --quiet
+report_local_progress restarting
 run_task 'Apply update and check service health' docker compose up -d --wait --wait-timeout 180 --force-recreate migrate control-plane web https
 python3 "$recovery_helper" complete --root "$root" >/dev/null
 checkpoint=''
+if [[ -f "$scratch/package/scripts/local-panel-updates.py" ]]; then
+  python3 -B "$root/scripts/local-panel-updates.py" upgrade || printf 'Panel update service unavailable. Use the manual update command until it is configured.\n' >&2
+fi
 ui_step 'UPDATE COMPLETE' 'Refresh your browser to see the latest panel.'
 printf '\nUpdated to %s. Your database, administrator and credentials were preserved.\nConfiguration backup: %s/%s\nLicense activation requires a reachable HTTPS licensing service and its matching public key.\n' "$VERSION" "$root" "$backup"

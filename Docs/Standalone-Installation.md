@@ -6,12 +6,14 @@ The bootstrap uses administrator access to prepare approved prerequisites. The p
 
 ## Docker and Compose on a dedicated VM
 
-**Published Alpha 56.34** needs a working rootless Docker installation with the Compose plugin. The separate testing prerequisite bundle has expired. Stop if its verification fails. Leave signature verification and the system clock intact. An administrator can prepare the tools from Docker’s official [Debian](https://docs.docker.com/engine/install/debian/) or [Ubuntu](https://docs.docker.com/engine/install/ubuntu/) repository following its [rootless guidance](https://docs.docker.com/engine/security/rootless/).
+For existing independent panels, use the [panel update guide](Automatic-Panel-Updates.md). Older panels need one terminal upgrade to get the Hosts button. On Debian 12, go directly to 56.36 or later.
 
-**Alpha 56.35 guided installation.** The steps below apply only when the installer offers this prompt.
+**Published Alpha 56.34** needs a working rootless Docker installation with the Compose plugin. The separate testing prerequisite bundle has expired. Stop if its verification fails. Leave signature verification and the system clock intact. An administrator can prepare the tools from Dockerâ€™s official [Debian](https://docs.docker.com/engine/install/debian/) or [Ubuntu](https://docs.docker.com/engine/install/ubuntu/) repository following its [rootless guidance](https://docs.docker.com/engine/security/rootless/).
+
+**Alpha 56.36 guided installation.** The steps below apply only when the installer offers this prompt.
 
 1. Start with a dedicated Debian 12 or Ubuntu 24.04 amd64 VM. Use the verified release installer with `--instance`. It manages the Compose project, certificates, service accounts and protected configuration.
-2. At **Install Docker and Compose on this VM? [y/N]**, review the package changes. Type `y` and press Enter to allow Docker’s signed repository and packages. Enter alone declines. The system Docker service and socket stay masked. Bifrost uses its own rootless daemon.
+2. At **Install Docker and Compose on this VM? [y/N]**, review the package changes. Type `y` and press Enter to allow Dockerâ€™s signed repository and packages. Enter alone declines. The system Docker service and socket stay masked. Bifrost uses its own rootless daemon.
 3. If it detects existing runtime data or another package source, stop and review the message. Preserve existing containers and files. Ask your administrator to provide rootless tools or use a clean VM.
 4. Wait for **Prerequisites ready**, **Panel services healthy**, **Local Host prepared** and finally **Installation ready for browser setup**. Open the HTTPS address it prints. Normal installation asks about license testing in the browser. A changed installation disclosure still needs review.
 
@@ -20,8 +22,8 @@ The bootstrap uses administrator access to prepare approved prerequisites. The p
 1. Install with `--instance`. Keep the terminal open through **Local Host prepared**. Default panel HTTPS is `https://YOUR-HOST:8443/install`. Verify the server's generated public certificate before trusting it in a browser.
 2. Select **Run independently**. Create the first administrator, configure MFA and save recovery codes. Review the platform terms/disclosure, then activate the free license. In an installation-test build, separately authorize the disclosed testing check-ins when requested; analytics remains optional and off.
 3. At **Connect your hosts**, approve the isolated local Host and the bundled signed game catalog, then select **Set up local Host**. No pairing code, external master membership or copied Host command is needed for this prepared standalone path.
-4. Wait for **Local Host online · reviewed catalog approved**. This requires the real Agent's authenticated heartbeat; an enrollment request alone is not readiness. If you entered the panel early, the same completion step remains under **Hosts → Local Host setup guide**. On an Instance, **Add host** also opens this automatic setup/status; manual pairing is offered only when no automatic Host was prepared.
-5. Open **Blueprints → Ready to install → Choose a host and install**, or **Game servers → Create instance**. Choose a reviewed recipe, online compatible Host, resources and game ports. Review that game's terms, preview placement, confirm and create it. The action is recorded automatically in the audit log. Draft/candidate definitions cannot be accepted into an executable catalog from the browser.
+4. Wait for **Local Host online Â· reviewed catalog approved**. This requires the real Agent's authenticated heartbeat; an enrollment request alone is not readiness. If you entered the panel early, the same completion step remains under **Hosts â†’ Local Host setup guide**. On an Instance, **Add host** also opens this automatic setup/status; manual pairing is offered only when no automatic Host was prepared.
+5. Open **Blueprints â†’ Ready to install â†’ Choose a host and install**, or **Game servers â†’ Create instance**. Choose a reviewed recipe, online compatible Host, resources and game ports. Review that game's terms, preview placement, confirm and create it. The action is recorded automatically in the audit log. Draft/candidate definitions cannot be accepted into an executable catalog from the browser.
 6. Follow the installation job until readiness, then test the player connection. An online panel/Host or startup marker alone does not prove a player can join.
 
 ## Capacity and player access
@@ -32,7 +34,7 @@ Game ports are operator choices. Torch defaults remain UDP 27016 (game) and 8766
 
 ## Connecting to a separate Controller
 
-Choose **Connect to a Controller** only if a fleet administrator supplies that panel's HTTPS address. Verify its Node ID/signing identity, activate this Instance's own license, then use a fresh one-time code from that Controller's **Hosts → Add host**. The parent administrator approves the connection request. The prepared worker completes the signed join and starts its Agent after approval. Create games in the parent panel after the heartbeat. The TROA licensing-service URL is not the fleet pairing address.
+Choose **Connect to a Controller** only if a fleet administrator supplies that panel's HTTPS address. Verify its Node ID/signing identity, activate this Instance's own license, then use a fresh one-time code from that Controller's **Hosts â†’ Add host**. The parent administrator approves the connection request. The prepared worker completes the signed join and starts its Agent after approval. Create games in the parent panel after the heartbeat. The TROA licensing-service URL is not the fleet pairing address.
 
 ## Manual / remote Host-only installation
 

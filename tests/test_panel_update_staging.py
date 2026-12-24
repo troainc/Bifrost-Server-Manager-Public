@@ -69,12 +69,15 @@ class PanelImageStaging(unittest.TestCase):
     def test_archive_guard_orders_staging_before_checkpoint_and_configuration_after(self):
         staging = SCRIPT.index("if can_stage_images; then")
         checkpoint = SCRIPT.index('"$recovery_helper" begin --root', staging)
-        fallback = SCRIPT.index('if [[ "$checkpoint_stage" == checkpointing ]]; then load_verified_images;', checkpoint)
+        saved = SCRIPT.index("report_local_progress checkpoint-saved", checkpoint)
+        fallback = SCRIPT.index('if [[ "$checkpoint_stage" == checkpointing ]]; then', saved)
+        loaded = SCRIPT.index("report_local_progress loading-images; load_verified_images;", fallback)
         configured = SCRIPT.index('cp "$scratch/package/compose.yaml" compose.yaml', fallback)
         self.assertLess(staging, SCRIPT.index("load_verified_images\n", staging))
         self.assertLess(SCRIPT.index("load_verified_images\n", staging), checkpoint)
         self.assertLess(checkpoint, fallback)
-        self.assertLess(fallback, configured)
+        self.assertLess(fallback, loaded)
+        self.assertLess(loaded, configured)
 
 
 if __name__ == "__main__":

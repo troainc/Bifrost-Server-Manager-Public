@@ -3,6 +3,9 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 SCRIPT=(ROOT/'install.sh').read_text()
 CODE=SCRIPT.split('python3 - "$scratch/$bundle" "$scratch/package" <<\'PY\'\n',1)[1].split('\nPY',1)[0]
 class CustomerTarExtraction(unittest.TestCase):
+ def test_updates_use_same_validated_extractor_as_clean_installs(self):
+  update=(ROOT/'update.sh').read_text()
+  self.assertEqual(update.split('python3 - "$scratch/$bundle" "$scratch/package" <<\'PY\'\n',1)[1].split('\nPY',1)[0],CODE)
  def extract(self,entries):
   with tempfile.TemporaryDirectory() as directory:
    root=pathlib.Path(directory);archive=root/'payload.tgz';destination=root/'package'
