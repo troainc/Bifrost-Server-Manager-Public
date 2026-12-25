@@ -1,5 +1,10 @@
 # Release and verification records
 
+## v0.1.0-beta.1 - Beta 1
+
+Beta 1 is the first Bifrost beta release. Updates are available from Hosts. On prepared local Hosts, the Agent and bundled blueprints follow the healthy panel.
+
+
 ## v0.1.0-alpha.56.41 - Beta Update Compatibility
 
 This transition release lets the panel and local Agent recognize beta releases. Existing installations must refresh the local Agent updater once before moving to Beta 1.

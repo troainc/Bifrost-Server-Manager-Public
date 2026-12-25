@@ -1,6 +1,6 @@
 {
-  "version": "v0.1.0-alpha.56.41",
-  "buildName": "Beta Update Compatibility",
-  "displayLabel": "Bifrost Control Plane · v0.1.0-alpha.56.41 - Beta Update Compatibility",
+  "version": "v0.1.0-beta.1",
+  "buildName": "Beta 1",
+  "displayLabel": "Bifrost Control Plane · v0.1.0-beta.1 - Beta 1",
   "status": "candidate"
 }
