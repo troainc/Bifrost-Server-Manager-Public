@@ -12,7 +12,7 @@ Bifrost Server Manager gives gaming communities one web panel to install dedicat
 
 **Beta is scheduled for December 25, 2026 at 10 AM Eastern.** Follow the [launch page](https://therealmsofasgard.com/gaming-hub/bifrost-server-manager) for beta access and installation updates.
 
-**Controlled testing.** [v0.1.0-alpha.56.40 - Unified Updates](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.40) includes the current testing installer, checksums, and release notes. Separate runtime packages provide game-specific updates.
+**Controlled testing.** [v0.1.0-alpha.56.41 - Beta Update Compatibility](https://github.com/troainc/Bifrost-Server-Manager-Public/releases/tag/v0.1.0-alpha.56.41) includes the current testing installer, checksums, and release notes. Separate runtime packages provide game-specific updates.
 
 Already testing Bifrost? Read the [changelog](CHANGELOG.md) and [update guide](Docs/Automatic-Panel-Updates.md) first. Back up any existing world and test that you can restore it before upgrading.
 

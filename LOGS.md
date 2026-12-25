@@ -1,5 +1,10 @@
 # Release and verification records
 
+## v0.1.0-alpha.56.41 - Beta Update Compatibility
+
+This transition release lets the panel and local Agent recognize beta releases. Existing installations must refresh the local Agent updater once before moving to Beta 1.
+
+
 ## v0.1.0-alpha.56.40 - Unified Updates (2026-12-24)
 
 Update Bifrost from Hosts. On prepared local machines the Agent and signed bundled blueprints follow the healthy panel when jobs are idle. Create game server opens installable blueprints. Archive keeps the world. Delete permanently removes a stopped server and its world, with an optional backup.

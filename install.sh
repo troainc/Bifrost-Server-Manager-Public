@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 umask 077
-VERSION=v0.1.0-alpha.56.40
+VERSION=v0.1.0-alpha.56.41
 # BEGIN SIGNED_RELEASE_BOOTSTRAP
 # Local candidate identity. Private signing material is never part of this repository.
 readonly RELEASE_SIGNER_SPKI_SHA256=1dba79e7a3d2608b42a5324089d4db548567999210ffbf3dd96ce5cb63a92e6a
@@ -712,11 +712,12 @@ follow_local_panel() {
 import re, sys
 
 def version(value):
-    match = re.fullmatch(r'v([0-9]{1,4})\.([0-9]{1,4})\.([0-9]{1,4})(?:-(?:alpha|installtest)\.([0-9]{1,8})(?:\.([0-9]{1,8}))?)?', value)
+    match = re.fullmatch(r'v([0-9]{1,4})\.([0-9]{1,4})\.([0-9]{1,4})(?:-(alpha|installtest|beta)\.([0-9]{1,8})(?:\.([0-9]{1,8}))?)?', value)
     if not match:
         raise ValueError('Unsupported release')
-    major, minor, patch, prerelease, revision = match.groups()
-    return (int(major), int(minor), int(patch), prerelease is None, int(prerelease or 0), int(revision or 0))
+    major, minor, patch, stage, prerelease, revision = match.groups()
+    stage_order = {None: 2, 'beta': 1, 'alpha': 0, 'installtest': 0}
+    return (int(major), int(minor), int(patch), stage_order[stage], int(prerelease or 0), int(revision or 0))
 
 try:
     upgrade = version(sys.argv[2]) > version(sys.argv[1])
@@ -1262,7 +1263,7 @@ def main(args):
     if not isinstance(lock, dict) or len(lock) != 3:
         raise ValueError("Exactly three locked release images are required")
     for tag, expected in lock.items():
-        if not re.fullmatch(r"bifrost/(control-plane|web|postgres):v[0-9]+\.[0-9]+\.[0-9]+-(?:installtest|alpha)\.[0-9]+(?:\.[0-9]+)?", tag):
+        if not re.fullmatch(r"bifrost/(control-plane|web|postgres):v[0-9]+\.[0-9]+\.[0-9]+-(?:installtest|alpha|beta)\.[0-9]+(?:\.[0-9]+)?", tag):
             raise ValueError("Unexpected release image tag: " + tag)
         if not isinstance(expected, str) or not re.fullmatch(r"sha256:[a-f0-9]{64}", expected):
             raise ValueError("Invalid locked configuration digest: " + tag)
